@@ -30,6 +30,24 @@ const EMPTY_MODEL: SkillsModel = {
   agentsFiles: [],
 };
 
+const MAX_SKILL_DESCRIPTION_LENGTH = 80;
+
+function getSkillDescription(skill: SkillEntry): string | undefined {
+  if (!skill.description) {
+    return undefined;
+  }
+
+  const description = skill.description.replace(/\s+/g, ' ').trim();
+  if (description.length === 0 || description.length > MAX_SKILL_DESCRIPTION_LENGTH) {
+    return undefined;
+  }
+  if (description.toLowerCase() === skill.name.trim().toLowerCase()) {
+    return undefined;
+  }
+
+  return description;
+}
+
 export class SkillsModelStore {
   private readonly changeEmitter = new vscode.EventEmitter<void>();
   readonly onDidChange = this.changeEmitter.event;
@@ -133,7 +151,7 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
     const item = new vscode.TreeItem(skill.name, vscode.TreeItemCollapsibleState.None);
 
     item.id = `skill:${skill.scope}:${skill.id}:${skill.filePath}`;
-    item.description = skill.source.kind === 'opencode' ? skill.id : `${skill.id} - compat`;
+    item.description = getSkillDescription(skill);
     item.contextValue = 'opencodeSkill';
     item.iconPath = new vscode.ThemeIcon('symbol-method');
     item.tooltip = this.createSkillTooltip(skill);

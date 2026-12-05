@@ -32,6 +32,7 @@ No lista agentes/subagentes, comandos, plugins, MCP ni otros recursos de OpenCod
 - Dos vistas propias en la Activity Bar: `Skills` y `AGENTS.md`.
 - Dentro de cada vista, subgrupos `Workspace` y `Global`, en ese orden.
 - Los nodos de skill abren su archivo (`SKILL.md` o `<id>.md`); los de `AGENTS.md` abren el archivo.
+- En los nodos de skill, la descripción del frontmatter se muestra a la derecha; se omite si falta, repite el nombre o supera 80 caracteres.
 - Comando de refresco en la barra de título de ambas vistas.
 - Las vistas se actualizan al crear/eliminar/modificar archivos y al cambiar de workspace.
 - UI en español; código y nombres de archivos en inglés.

@@ -6,6 +6,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [0.0.3] - 2026-12-05
+
+### Cambiado
+
+- Los nodos de skill muestran la descripción del frontmatter en lugar de repetir el ID; si falta, coincide con el nombre o supera 80 caracteres, solo se muestra el nombre.
+
 ## [0.0.2] - 2026-12-05
 
 ### Añadido

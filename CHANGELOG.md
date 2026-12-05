@@ -6,6 +6,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [0.0.2] - 2026-12-05
+
+### Añadido
+
+- Versionado automático al empaquetar: `scripts/release.js` sube `package.json` y `package-lock.json`, y mueve `[Unreleased]` a la nueva versión con fecha.
+
 ### Cambiado
 
 - La información se organiza en dos vistas (`Skills` y `AGENTS.md`), cada una subdividida en `Workspace` y `Global`.

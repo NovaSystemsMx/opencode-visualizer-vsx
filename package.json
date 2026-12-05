@@ -2,7 +2,7 @@
   "name": "opencode-skill-visualizer",
   "displayName": "OpenCode Skill Visualizer",
   "description": "Lista las skills globales y locales de OpenCode y los archivos AGENTS.md.",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "publisher": "ivanm",
   "license": "MIT",
   "engines": {
@@ -80,7 +80,10 @@
     "compile": "npm run check-types && node esbuild.js",
     "watch": "node esbuild.js --watch",
     "check-types": "tsc --noEmit",
-    "package": "npm run check-types && node esbuild.js --production",
+    "build": "npm run check-types && node esbuild.js --production",
+    "package": "node scripts/release.js && npm run build",
+    "package:minor": "node scripts/release.js --minor && npm run build",
+    "package:major": "node scripts/release.js --major && npm run build",
     "vscode:prepublish": "npm run package"
   },
   "devDependencies": {

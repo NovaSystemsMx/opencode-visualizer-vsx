@@ -65,6 +65,7 @@ No lista agentes/subagentes, comandos, plugins, MCP ni otros recursos de OpenCod
 - `media/icon.svg`: icono monocromo de la Activity Bar.
 - `dist/extension.js`: bundle generado; no editar a mano.
 - `CHANGELOG.md`: historial de cambios del proyecto.
+- `scripts/release.js`: versiona `[Unreleased]` y actualiza los archivos de versión al empaquetar.
 
 ## Decisiones
 
@@ -74,6 +75,15 @@ No lista agentes/subagentes, comandos, plugins, MCP ni otros recursos de OpenCod
 - `engines.vscode` fijado en `^1.85.0` y `@types/vscode` en `1.85.0` para no depender de APIs nuevas.
 - Bundle con target `node18` y `vscode` como external.
 - Las vistas `Skills` y `AGENTS.md` comparten un único `SkillsModelStore`; si no hay datos muestran un mensaje en la vista.
+
+## Versionado
+
+- La versión vive en `package.json` y se replica en `package-lock.json`.
+- Todo cambio significativo se documenta en `[Unreleased]` con formato Keep a Changelog.
+- `npm run package` ejecuta `scripts/release.js`: si `[Unreleased]` tiene contenido, sube la versión patch, actualiza los archivos de versión y mueve los cambios a `## [x.y.z] - fecha`.
+- `npm run package:minor` y `npm run package:major` permiten saltos de versión; `RELEASE_VERSION=x.y.z npm run package` fija una versión exacta.
+- `npm run compile` es solo para desarrollo y no versiona, para no generar una versión en cada F5.
+- `vsce package` ejecuta el mismo flujo mediante `vscode:prepublish`; si `[Unreleased]` ya está vacío, no vuelve a subir la versión.
 
 ## Flujo de trabajo
 

@@ -33,6 +33,8 @@ npm install
 npm run compile
 ```
 
+`npm run compile` compila sin tocar la versión; está pensado para F5.
+
 Para depurar, abre el proyecto en VS Code y ejecuta `Run Extension` (F5).
 
 ## Empaquetado
@@ -41,5 +43,13 @@ Para depurar, abre el proyecto en VS Code y ejecuta `Run Extension` (F5).
 npm run package
 npx vsce package
 ```
+
+`npm run package` ejecuta `scripts/release.js`: si `[Unreleased]` tiene contenido, sube la versión patch, actualiza `package.json`/`package-lock.json` y mueve los cambios a la nueva versión con fecha.
+
+- Salto de versión menor: `npm run package:minor`
+- Salto de versión mayor: `npm run package:major`
+- Versión exacta: `RELEASE_VERSION=1.2.3 npm run package` (en PowerShell: `$env:RELEASE_VERSION="1.2.3"; npm run package`)
+
+`vsce package` ejecuta el mismo flujo mediante `vscode:prepublish`, pero no vuelve a subir la versión si `[Unreleased]` ya quedó vacío.
 
 El VSIX resultante se puede instalar en VS Code, VSCodium, Cursor, Windsurf y otros forks que acepten extensiones en ese formato.

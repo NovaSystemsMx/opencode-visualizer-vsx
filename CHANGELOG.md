@@ -1,0 +1,26 @@
+# Changelog
+
+Todos los cambios significativos de esta extensión se documentan en este archivo.
+
+El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
+
+## [Unreleased]
+
+## [0.0.1] - 2026-12-05
+
+### Añadido
+
+- Vista "OpenCode Skills" en la Activity Bar con los grupos Global, Local y AGENTS.md.
+- Descubrimiento de skills globales en `~/.config/opencode/skills` y en las rutas de compatibilidad `~/.claude/skills` y `~/.agents/skills`.
+- Descubrimiento de skills locales en `.opencode/skills` desde el workspace hacia la raíz, incluyendo las rutas de compatibilidad.
+- Soporte para skills planas (`<id>.md`) y en directorio (`<id>/SKILL.md`).
+- Lectura de `name` y `description` del frontmatter; el ID se deriva de la ruta.
+- Respeto de la precedencia de OpenCode cuando hay IDs duplicados.
+- Detección de `AGENTS.md` global y de proyecto, solo cuando existen y tienen contenido.
+- Refresco automático mediante watchers y comando de refresco manual.
+- Ajuste `opencodeSkillVisualizer.includeCompatibilitySkills` para activar o desactivar las rutas de compatibilidad.
+
+### Notas
+
+- Solo lectura: la extensión no ejecuta skills ni scripts.
+- Empaquetado como VSIX para VS Code, VSCodium, Cursor, Windsurf y forks compatibles.

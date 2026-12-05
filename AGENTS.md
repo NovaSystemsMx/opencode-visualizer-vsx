@@ -1,0 +1,81 @@
+# AGENTS.md
+
+> Reglas y contexto del proyecto. Se completan conforme avanza el desarrollo.
+
+## Proyecto
+
+Extensión para VS Code y sus forks (cualquier editor que acepte el formato VSIX) que lista **únicamente**:
+
+- Skills globales y locales de OpenCode.
+- Archivos `AGENTS.md` (global y de proyecto) cuando existan y tengan contenido.
+
+No lista agentes/subagentes, comandos, plugins, MCP ni otros recursos de OpenCode.
+
+## Alcance funcional
+
+- Skills globales: `~/.config/opencode/skills` y rutas de compatibilidad `~/.claude/skills` y `~/.agents/skills`.
+- Skills locales: `.opencode/skills` desde cada carpeta del workspace hacia la raíz, más compatibilidad `.claude/skills` y `.agents/skills`.
+- Soportar las dos formas de skill: `<source>/<id>.md` y `<source>/.../<id>/SKILL.md`.
+- El ID se deriva de la ruta (case-sensitive). `name` y `description` del frontmatter son solo presentación.
+- Ante IDs duplicados, respetar la precedencia de OpenCode: la fuente registrada después gana.
+- Mostrar `AGENTS.md` global (`~/.config/opencode/AGENTS.md`) y de proyecto (desde el workspace hacia arriba) **solo si existe y tiene contenido**.
+- Solo lectura: nunca ejecutar skills ni sus scripts.
+
+## Fuera de alcance (MVP)
+
+- Agentes/subagentes, comandos, plugins, MCP y el fallback a `CLAUDE.md`.
+- Editar skills o `AGENTS.md` desde la extensión.
+- Telemetría y llamadas de red.
+
+## UI
+
+- TreeView propio en la Activity Bar.
+- Grupos: `Global`, `Local` y `AGENTS.md`.
+- Los nodos de skill abren su `SKILL.md`; los de `AGENTS.md` abren el archivo.
+- Comando de refresco en la barra de título de la vista.
+- La vista se actualiza al crear/eliminar/modificar archivos y al cambiar de workspace.
+- UI en español; código y nombres de archivos en inglés.
+
+## Compatibilidad VSIX
+
+- Usar solo la API estable de extensiones de VS Code (`engines.vscode` conservador); nada de proposed APIs.
+- No depender de servicios exclusivos del Marketplace de Microsoft.
+- Probar en VS Code, VSCodium, Cursor y Windsurf.
+- Iconos de Activity Bar monocromos (SVG).
+
+## Stack
+
+- TypeScript estricto + esbuild (bundle CJS, `vscode` como external).
+- Evitar dependencias de runtime.
+- `npm run check-types`, `npm run compile` y `npm run package` deben pasar antes de cerrar un cambio.
+
+## Convenciones
+
+- Sin emojis en código, UI ni documentación.
+- Manejar con tolerancia directorios y archivos inexistentes (nunca lanzar por una ruta ausente).
+- Errores de lectura se registran en un Output Channel, no en diálogos.
+
+## Estructura
+
+- `src/extension.ts`: activación, comandos, watchers y refresco.
+- `src/discovery.ts`: rutas, escaneo, precedencia y descubrimiento de `AGENTS.md`.
+- `src/tree.ts`: TreeDataProvider y nodos de la vista.
+- `src/frontmatter.ts`: parser mínimo del frontmatter.
+- `src/types.ts`: tipos compartidos.
+- `media/icon.svg`: icono monocromo de la Activity Bar.
+- `dist/extension.js`: bundle generado; no editar a mano.
+- `CHANGELOG.md`: historial de cambios del proyecto.
+
+## Decisiones
+
+- Ajuste `opencodeSkillVisualizer.includeCompatibilitySkills` (por defecto `true`).
+- Los `AGENTS.md` de proyecto se buscan del workspace hacia arriba y se corta en el home; fuera del home solo se revisa el workspace.
+- El comando interno `opencodeSkillVisualizer.openFile` abre los nodos; `opencodeSkillVisualizer.refresh` refresca la vista.
+- `engines.vscode` fijado en `^1.85.0` y `@types/vscode` en `1.85.0` para no depender de APIs nuevas.
+- Bundle con target `node18` y `vscode` como external.
+
+## Flujo de trabajo
+
+- Actualizar `AGENTS.md` cuando se tomen decisiones nuevas (rutas, alcance, UI, dependencias).
+- Mantener `CHANGELOG.md` con formato Keep a Changelog: todo cambio significativo se registra bajo `[Unreleased]`; al empaquetar una versión, se mueve a la versión correspondiente con su fecha.
+- Antes de cerrar un cambio: typecheck, build y prueba manual de la vista.

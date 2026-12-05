@@ -1,0 +1,83 @@
+{
+  "name": "opencode-skill-visualizer",
+  "displayName": "OpenCode Skill Visualizer",
+  "description": "Lista las skills globales y locales de OpenCode y los archivos AGENTS.md.",
+  "version": "0.0.1",
+  "publisher": "ivanm",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "opencode",
+    "skills",
+    "agents",
+    "ai"
+  ],
+  "activationEvents": [
+    "onView:opencodeSkillVisualizer.skills"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "opencodeSkillVisualizer",
+          "title": "OpenCode Skills",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "opencodeSkillVisualizer": [
+        {
+          "id": "opencodeSkillVisualizer.skills",
+          "name": "Skills"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "opencodeSkillVisualizer.refresh",
+        "title": "OpenCode: Refrescar skills",
+        "icon": "$(refresh)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "opencodeSkillVisualizer.refresh",
+          "when": "view == opencodeSkillVisualizer.skills",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "OpenCode Skill Visualizer",
+      "properties": {
+        "opencodeSkillVisualizer.includeCompatibilitySkills": {
+          "type": "boolean",
+          "default": true,
+          "description": "Incluir skills de las rutas de compatibilidad .claude/skills y .agents/skills."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "npm run check-types && node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "check-types": "tsc --noEmit",
+    "package": "npm run check-types && node esbuild.js --production",
+    "vscode:prepublish": "npm run package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "@types/vscode": "1.85.0",
+    "@vscode/vsce": "^3.2.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.0"
+  }
+}

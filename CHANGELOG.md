@@ -6,6 +6,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Cambiado
+
+- La información se organiza en dos vistas (`Skills` y `AGENTS.md`), cada una subdividida en `Workspace` y `Global`.
+- El comando de refresco está disponible en la barra de título de ambas vistas.
+- Las vistas muestran un mensaje cuando no encuentran contenido.
+
 ## [0.0.1] - 2026-12-05
 
 ### Añadido

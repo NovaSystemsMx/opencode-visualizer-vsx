@@ -3,25 +3,40 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { discoverSkills } from './discovery';
-import { SkillsTreeDataProvider } from './tree';
+import { SectionTreeDataProvider, SkillsModelStore } from './tree';
 import { SkillsModel } from './types';
 
-const VIEW_ID = 'opencodeSkillVisualizer.skills';
+const SKILLS_VIEW_ID = 'opencodeSkillVisualizer.skills';
+const AGENTS_VIEW_ID = 'opencodeSkillVisualizer.agents';
 const CONFIGURATION_KEY = 'opencodeSkillVisualizer.includeCompatibilitySkills';
 
 export function activate(context: vscode.ExtensionContext): void {
   const log = vscode.window.createOutputChannel('OpenCode Skill Visualizer');
   context.subscriptions.push(log);
 
-  const provider = new SkillsTreeDataProvider(createModelLoader(log), log);
-  const treeView = vscode.window.createTreeView(VIEW_ID, {
-    treeDataProvider: provider,
+  const store = new SkillsModelStore(createModelLoader(log), log);
+
+  const skillsView = vscode.window.createTreeView(SKILLS_VIEW_ID, {
+    treeDataProvider: new SectionTreeDataProvider('skills', store),
     showCollapseAll: true,
   });
-  context.subscriptions.push(treeView);
+  const agentsView = vscode.window.createTreeView(AGENTS_VIEW_ID, {
+    treeDataProvider: new SectionTreeDataProvider('agents', store),
+    showCollapseAll: true,
+  });
+  context.subscriptions.push(skillsView, agentsView);
+
+  const updateMessages = (): void => {
+    const { localSkills, globalSkills, agentsFiles } = store.current;
+    skillsView.message =
+      localSkills.length + globalSkills.length === 0 ? 'No se encontraron skills de OpenCode.' : undefined;
+    agentsView.message =
+      agentsFiles.length === 0 ? 'No se encontraron AGENTS.md con contenido.' : undefined;
+  };
+  context.subscriptions.push(store.onDidChange(updateMessages));
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('opencodeSkillVisualizer.refresh', () => provider.refresh()),
+    vscode.commands.registerCommand('opencodeSkillVisualizer.refresh', () => store.refresh()),
     vscode.commands.registerCommand('opencodeSkillVisualizer.openFile', async (uri: unknown) => {
       if (!(uri instanceof vscode.Uri)) {
         return;
@@ -44,7 +59,7 @@ export function activate(context: vscode.ExtensionContext): void {
     }
     refreshTimer = setTimeout(() => {
       refreshTimer = undefined;
-      void provider.refresh();
+      void store.refresh();
     }, 250);
   };
 
@@ -114,7 +129,7 @@ export function activate(context: vscode.ExtensionContext): void {
   );
 
   setupWatchers();
-  void provider.refresh();
+  void store.refresh();
 }
 
 function createModelLoader(log: vscode.OutputChannel): () => Promise<SkillsModel> {

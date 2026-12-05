@@ -283,7 +283,12 @@ export async function discoverAgentsFiles(workspaceFolders: string[]): Promise<A
       }
       seen.add(key);
       if (await hasContent(candidate)) {
-        files.push({ filePath: candidate, scope: 'project', label: displayPath(directory) });
+        const relative = path.relative(folder, directory);
+        files.push({
+          filePath: candidate,
+          scope: 'project',
+          label: relative.length === 0 ? 'workspace' : relative,
+        });
       }
     }
   }

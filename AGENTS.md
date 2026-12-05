@@ -29,11 +29,11 @@ No lista agentes/subagentes, comandos, plugins, MCP ni otros recursos de OpenCod
 
 ## UI
 
-- TreeView propio en la Activity Bar.
-- Grupos: `Global`, `Local` y `AGENTS.md`.
-- Los nodos de skill abren su `SKILL.md`; los de `AGENTS.md` abren el archivo.
-- Comando de refresco en la barra de título de la vista.
-- La vista se actualiza al crear/eliminar/modificar archivos y al cambiar de workspace.
+- Dos vistas propias en la Activity Bar: `Skills` y `AGENTS.md`.
+- Dentro de cada vista, subgrupos `Workspace` y `Global`, en ese orden.
+- Los nodos de skill abren su archivo (`SKILL.md` o `<id>.md`); los de `AGENTS.md` abren el archivo.
+- Comando de refresco en la barra de título de ambas vistas.
+- Las vistas se actualizan al crear/eliminar/modificar archivos y al cambiar de workspace.
 - UI en español; código y nombres de archivos en inglés.
 
 ## Compatibilidad VSIX
@@ -59,7 +59,7 @@ No lista agentes/subagentes, comandos, plugins, MCP ni otros recursos de OpenCod
 
 - `src/extension.ts`: activación, comandos, watchers y refresco.
 - `src/discovery.ts`: rutas, escaneo, precedencia y descubrimiento de `AGENTS.md`.
-- `src/tree.ts`: TreeDataProvider y nodos de la vista.
+- `src/tree.ts`: almacén del modelo, TreeDataProvider por vista y nodos.
 - `src/frontmatter.ts`: parser mínimo del frontmatter.
 - `src/types.ts`: tipos compartidos.
 - `media/icon.svg`: icono monocromo de la Activity Bar.
@@ -70,9 +70,10 @@ No lista agentes/subagentes, comandos, plugins, MCP ni otros recursos de OpenCod
 
 - Ajuste `opencodeSkillVisualizer.includeCompatibilitySkills` (por defecto `true`).
 - Los `AGENTS.md` de proyecto se buscan del workspace hacia arriba y se corta en el home; fuera del home solo se revisa el workspace.
-- El comando interno `opencodeSkillVisualizer.openFile` abre los nodos; `opencodeSkillVisualizer.refresh` refresca la vista.
+- El comando interno `opencodeSkillVisualizer.openFile` abre los nodos; `opencodeSkillVisualizer.refresh` refresca ambas vistas.
 - `engines.vscode` fijado en `^1.85.0` y `@types/vscode` en `1.85.0` para no depender de APIs nuevas.
 - Bundle con target `node18` y `vscode` como external.
+- Las vistas `Skills` y `AGENTS.md` comparten un único `SkillsModelStore`; si no hay datos muestran un mensaje en la vista.
 
 ## Flujo de trabajo
 

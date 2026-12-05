@@ -4,10 +4,12 @@ Extensión para VS Code y forks compatibles con VSIX que lista las skills global
 
 ## Características
 
-- Vista propia en la Activity Bar con tres grupos:
-  - `Global`: skills de `~/.config/opencode/skills` y rutas de compatibilidad.
-  - `Local`: skills de `.opencode/skills` del workspace y sus directorios superiores.
-  - `AGENTS.md`: archivo global y archivos de proyecto que existan y no estén vacíos.
+- Panel propio en la Activity Bar con dos vistas:
+  - `Skills`: dividida en `Workspace` y `Global`.
+  - `AGENTS.md`: dividida en `Workspace` y `Global`.
+- Skills globales de `~/.config/opencode/skills` y rutas de compatibilidad.
+- Skills locales de `.opencode/skills` del workspace y sus directorios superiores.
+- Archivos `AGENTS.md` globales y de proyecto que existan y no estén vacíos.
 - Soporta skills planas (`skills/<id>.md`) y en directorio (`skills/<id>/SKILL.md`).
 - Muestra el `name` y `description` del frontmatter; el ID se deriva de la ruta.
 - Aplica la precedencia de OpenCode cuando hay IDs duplicados.

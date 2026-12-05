@@ -18,7 +18,8 @@
     "ai"
   ],
   "activationEvents": [
-    "onView:opencodeSkillVisualizer.skills"
+    "onView:opencodeSkillVisualizer.skills",
+    "onView:opencodeSkillVisualizer.agents"
   ],
   "main": "./dist/extension.js",
   "contributes": {
@@ -36,6 +37,10 @@
         {
           "id": "opencodeSkillVisualizer.skills",
           "name": "Skills"
+        },
+        {
+          "id": "opencodeSkillVisualizer.agents",
+          "name": "AGENTS.md"
         }
       ]
     },
@@ -51,6 +56,11 @@
         {
           "command": "opencodeSkillVisualizer.refresh",
           "when": "view == opencodeSkillVisualizer.skills",
+          "group": "navigation"
+        },
+        {
+          "command": "opencodeSkillVisualizer.refresh",
+          "when": "view == opencodeSkillVisualizer.agents",
           "group": "navigation"
         }
       ]

@@ -1,11 +1,14 @@
 import * as vscode from 'vscode';
 import { AgentsFile, SkillEntry, SkillsModel } from './types';
 
-type GroupId = 'global' | 'local' | 'agents';
+export type SectionId = 'skills' | 'agents';
 
-interface GroupNode {
-  kind: 'group';
-  id: GroupId;
+type ScopeId = 'workspace' | 'global';
+
+interface ScopeNode {
+  kind: 'scope';
+  section: SectionId;
+  id: ScopeId;
   label: string;
 }
 
@@ -19,7 +22,7 @@ interface AgentsNode {
   file: AgentsFile;
 }
 
-export type TreeNode = GroupNode | SkillNode | AgentsNode;
+export type TreeNode = ScopeNode | SkillNode | AgentsNode;
 
 const EMPTY_MODEL: SkillsModel = {
   globalSkills: [],
@@ -27,9 +30,9 @@ const EMPTY_MODEL: SkillsModel = {
   agentsFiles: [],
 };
 
-export class SkillsTreeDataProvider implements vscode.TreeDataProvider<TreeNode> {
-  private readonly changeEmitter = new vscode.EventEmitter<TreeNode | undefined | void>();
-  readonly onDidChangeTreeData = this.changeEmitter.event;
+export class SkillsModelStore {
+  private readonly changeEmitter = new vscode.EventEmitter<void>();
+  readonly onDidChange = this.changeEmitter.event;
 
   private model: SkillsModel = EMPTY_MODEL;
   private refreshing = false;
@@ -38,6 +41,10 @@ export class SkillsTreeDataProvider implements vscode.TreeDataProvider<TreeNode>
     private readonly loadModel: () => Promise<SkillsModel>,
     private readonly log: vscode.OutputChannel,
   ) {}
+
+  get current(): SkillsModel {
+    return this.model;
+  }
 
   async refresh(): Promise<void> {
     if (this.refreshing) {
@@ -54,35 +61,43 @@ export class SkillsTreeDataProvider implements vscode.TreeDataProvider<TreeNode>
       this.changeEmitter.fire();
     }
   }
+}
+
+export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode> {
+  readonly onDidChangeTreeData: vscode.Event<TreeNode | undefined | void> = (listener, thisArgs, disposables) =>
+    this.store.onDidChange(() => listener(undefined), thisArgs, disposables);
+
+  constructor(
+    private readonly section: SectionId,
+    private readonly store: SkillsModelStore,
+  ) {}
 
   getChildren(element?: TreeNode): TreeNode[] {
     if (!element) {
       return [
-        { kind: 'group', id: 'global', label: 'Global' },
-        { kind: 'group', id: 'local', label: 'Local' },
-        { kind: 'group', id: 'agents', label: 'AGENTS.md' },
+        { kind: 'scope', section: this.section, id: 'workspace', label: 'Workspace' },
+        { kind: 'scope', section: this.section, id: 'global', label: 'Global' },
       ];
     }
 
-    if (element.kind !== 'group') {
+    if (element.kind !== 'scope') {
       return [];
     }
 
-    switch (element.id) {
-      case 'global':
-        return this.model.globalSkills.map((skill) => ({ kind: 'skill', skill }));
-      case 'local':
-        return this.model.localSkills.map((skill) => ({ kind: 'skill', skill }));
-      case 'agents':
-        return this.model.agentsFiles.map((file) => ({ kind: 'agents', file }));
-      default:
-        return [];
+    if (this.section === 'skills') {
+      const skills = element.id === 'workspace' ? this.store.current.localSkills : this.store.current.globalSkills;
+      return skills.map((skill) => ({ kind: 'skill', skill }));
     }
+
+    const files = this.store.current.agentsFiles.filter((file) =>
+      element.id === 'global' ? file.scope === 'global' : file.scope === 'project',
+    );
+    return files.map((file) => ({ kind: 'agents', file }));
   }
 
   getTreeItem(element: TreeNode): vscode.TreeItem {
-    if (element.kind === 'group') {
-      return this.createGroupItem(element);
+    if (element.kind === 'scope') {
+      return this.createScopeItem(element);
     }
     if (element.kind === 'skill') {
       return this.createSkillItem(element.skill);
@@ -90,30 +105,26 @@ export class SkillsTreeDataProvider implements vscode.TreeDataProvider<TreeNode>
     return this.createAgentsItem(element.file);
   }
 
-  private countFor(id: GroupId): number {
-    switch (id) {
-      case 'global':
-        return this.model.globalSkills.length;
-      case 'local':
-        return this.model.localSkills.length;
-      case 'agents':
-        return this.model.agentsFiles.length;
+  private countFor(scope: ScopeId): number {
+    if (this.section === 'skills') {
+      return scope === 'workspace' ? this.store.current.localSkills.length : this.store.current.globalSkills.length;
     }
+    return this.store.current.agentsFiles.filter((file) =>
+      scope === 'global' ? file.scope === 'global' : file.scope === 'project',
+    ).length;
   }
 
-  private createGroupItem(node: GroupNode): vscode.TreeItem {
+  private createScopeItem(node: ScopeNode): vscode.TreeItem {
     const count = this.countFor(node.id);
     const item = new vscode.TreeItem(
       node.label,
       count > 0 ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.None,
     );
 
-    item.id = `group:${node.id}`;
+    item.id = `scope:${node.section}:${node.id}`;
     item.description = String(count);
-    item.contextValue = 'opencodeSkillGroup';
-    item.iconPath = new vscode.ThemeIcon(
-      node.id === 'global' ? 'globe' : node.id === 'local' ? 'folder' : 'file-text',
-    );
+    item.contextValue = 'opencodeScope';
+    item.iconPath = new vscode.ThemeIcon(node.id === 'workspace' ? 'folder' : 'globe');
 
     return item;
   }

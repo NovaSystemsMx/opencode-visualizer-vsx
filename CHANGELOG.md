@@ -6,6 +6,18 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [0.0.5] - 2026-12-05
+
+### Cambiado
+
+- Las descripciones largas se muestran truncadas con elipsis en la fila; el texto completo permanece en el tooltip.
+
+## [0.0.4] - 2026-12-05
+
+### Corregido
+
+- El parser de frontmatter interpreta block scalars de YAML (`>` y `|`), evitando mostrar `>-` como descripción.
+
 ## [0.0.3] - 2026-12-05
 
 ### Cambiado

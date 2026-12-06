@@ -2,7 +2,7 @@
   "name": "opencode-skill-visualizer",
   "displayName": "OpenCode Skill Visualizer",
   "description": "Lista las skills globales y locales de OpenCode y los archivos AGENTS.md.",
-  "version": "0.0.3",
+  "version": "0.0.5",
   "publisher": "ivanm",
   "license": "MIT",
   "engines": {

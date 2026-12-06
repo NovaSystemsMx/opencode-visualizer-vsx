@@ -32,7 +32,7 @@ No lista agentes/subagentes, comandos, plugins, MCP ni otros recursos de OpenCod
 - Dos vistas propias en la Activity Bar: `Skills` y `AGENTS.md`.
 - Dentro de cada vista, subgrupos `Workspace` y `Global`, en ese orden.
 - Los nodos de skill abren su archivo (`SKILL.md` o `<id>.md`); los de `AGENTS.md` abren el archivo.
-- En los nodos de skill, la descripción del frontmatter se muestra a la derecha; se omite si falta, repite el nombre o supera 80 caracteres.
+- En los nodos de skill, la descripción del frontmatter se muestra a la derecha; se trunca con `…` a 80 caracteres y se omite si falta o repite el nombre. El texto completo queda en el tooltip.
 - Comando de refresco en la barra de título de ambas vistas.
 - Las vistas se actualizan al crear/eliminar/modificar archivos y al cambiar de workspace.
 - UI en español; código y nombres de archivos en inglés.
@@ -61,7 +61,7 @@ No lista agentes/subagentes, comandos, plugins, MCP ni otros recursos de OpenCod
 - `src/extension.ts`: activación, comandos, watchers y refresco.
 - `src/discovery.ts`: rutas, escaneo, precedencia y descubrimiento de `AGENTS.md`.
 - `src/tree.ts`: almacén del modelo, TreeDataProvider por vista y nodos.
-- `src/frontmatter.ts`: parser mínimo del frontmatter.
+- `src/frontmatter.ts`: parser mínimo del frontmatter, con soporte para valores inline, mapas anidados y block scalars (`>`/`|`).
 - `src/types.ts`: tipos compartidos.
 - `media/icon.svg`: icono monocromo de la Activity Bar.
 - `dist/extension.js`: bundle generado; no editar a mano.

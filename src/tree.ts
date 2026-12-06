@@ -38,14 +38,17 @@ function getSkillDescription(skill: SkillEntry): string | undefined {
   }
 
   const description = skill.description.replace(/\s+/g, ' ').trim();
-  if (description.length === 0 || description.length > MAX_SKILL_DESCRIPTION_LENGTH) {
+  if (description.length === 0) {
     return undefined;
   }
   if (description.toLowerCase() === skill.name.trim().toLowerCase()) {
     return undefined;
   }
+  if (description.length <= MAX_SKILL_DESCRIPTION_LENGTH) {
+    return description;
+  }
 
-  return description;
+  return `${description.slice(0, MAX_SKILL_DESCRIPTION_LENGTH - 1).trimEnd()}…`;
 }
 
 export class SkillsModelStore {

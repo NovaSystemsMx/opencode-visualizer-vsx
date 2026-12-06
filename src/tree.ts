@@ -159,7 +159,7 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
     item.iconPath = new vscode.ThemeIcon('symbol-method');
     item.tooltip = this.createSkillTooltip(skill);
     item.command = {
-      command: 'opencodeSkillVisualizer.openFile',
+      command: 'opencodeVisualizer.openFile',
       title: 'Abrir SKILL.md',
       arguments: [vscode.Uri.file(skill.filePath)],
     };
@@ -193,7 +193,7 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
     item.iconPath = new vscode.ThemeIcon('file-text');
     item.tooltip = new vscode.MarkdownString(`\`${file.filePath}\``);
     item.command = {
-      command: 'opencodeSkillVisualizer.openFile',
+      command: 'opencodeVisualizer.openFile',
       title: 'Abrir AGENTS.md',
       arguments: [vscode.Uri.file(file.filePath)],
     };

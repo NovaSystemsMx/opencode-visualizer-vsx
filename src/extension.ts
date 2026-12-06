@@ -6,12 +6,12 @@ import { discoverSkills } from './discovery';
 import { SectionTreeDataProvider, SkillsModelStore } from './tree';
 import { SkillsModel } from './types';
 
-const SKILLS_VIEW_ID = 'opencodeSkillVisualizer.skills';
-const AGENTS_VIEW_ID = 'opencodeSkillVisualizer.agents';
-const CONFIGURATION_KEY = 'opencodeSkillVisualizer.includeCompatibilitySkills';
+const SKILLS_VIEW_ID = 'opencodeVisualizer.skills';
+const AGENTS_VIEW_ID = 'opencodeVisualizer.agents';
+const CONFIGURATION_KEY = 'opencodeVisualizer.includeCompatibilitySkills';
 
 export function activate(context: vscode.ExtensionContext): void {
-  const log = vscode.window.createOutputChannel('OpenCode Skill Visualizer');
+  const log = vscode.window.createOutputChannel('OpenCode Visualizer');
   context.subscriptions.push(log);
 
   const store = new SkillsModelStore(createModelLoader(log), log);
@@ -36,8 +36,8 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(store.onDidChange(updateMessages));
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('opencodeSkillVisualizer.refresh', () => store.refresh()),
-    vscode.commands.registerCommand('opencodeSkillVisualizer.openFile', async (uri: unknown) => {
+    vscode.commands.registerCommand('opencodeVisualizer.refresh', () => store.refresh()),
+    vscode.commands.registerCommand('opencodeVisualizer.openFile', async (uri: unknown) => {
       if (!(uri instanceof vscode.Uri)) {
         return;
       }
@@ -136,7 +136,7 @@ function createModelLoader(log: vscode.OutputChannel): () => Promise<SkillsModel
   return () => {
     const workspaceFolders = (vscode.workspace.workspaceFolders ?? []).map((folder) => folder.uri.fsPath);
     const includeCompatibility = vscode.workspace
-      .getConfiguration('opencodeSkillVisualizer')
+      .getConfiguration('opencodeVisualizer')
       .get<boolean>('includeCompatibilitySkills', true);
 
     return discoverSkills({

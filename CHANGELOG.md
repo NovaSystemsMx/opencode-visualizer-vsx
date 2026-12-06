@@ -9,6 +9,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 ### Cambiado
 
 - Nombre oficial del proyecto y del repositorio: `opencode-visualizer-vsx`.
+- Identificador de la extensión renombrado a `NovaSystemsMx.opencode-visualizer-vsx`; el VSIX pasa a llamarse `opencode-visualizer-vsx-<versión>.vsix`.
+- Prefijo interno renombrado de `opencodeSkillVisualizer` a `opencodeVisualizer` en vistas, comandos y el ajuste `includeCompatibilitySkills`.
 
 ## [0.0.9] - 2026-12-05
 

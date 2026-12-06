@@ -74,9 +74,10 @@ No lista agentes/subagentes, comandos, plugins, MCP ni otros recursos de OpenCod
 
 ## Decisiones
 
-- Ajuste `opencodeSkillVisualizer.includeCompatibilitySkills` (por defecto `true`).
+- Identificador de la extensión: `NovaSystemsMx.opencode-visualizer-vsx`.
+- Ajuste `opencodeVisualizer.includeCompatibilitySkills` (por defecto `true`).
 - Los `AGENTS.md` de proyecto se buscan del workspace hacia arriba y se corta en el home; fuera del home solo se revisa el workspace.
-- El comando interno `opencodeSkillVisualizer.openFile` abre los nodos; `opencodeSkillVisualizer.refresh` refresca ambas vistas.
+- El comando interno `opencodeVisualizer.openFile` abre los nodos; `opencodeVisualizer.refresh` refresca ambas vistas.
 - `engines.vscode` fijado en `^1.85.0` y `@types/vscode` en `1.85.0` para no depender de APIs nuevas.
 - Bundle con target `node18` y `vscode` como external.
 - Las vistas `Skills` y `AGENTS.md` comparten un único `SkillsModelStore`; si no hay datos muestran un mensaje en la vista.

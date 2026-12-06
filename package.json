@@ -1,6 +1,6 @@
 {
-  "name": "opencode-skill-visualizer",
-  "displayName": "OpenCode Skill Visualizer",
+  "name": "opencode-visualizer-vsx",
+  "displayName": "OpenCode Visualizer",
   "description": "Lista las skills globales y locales de OpenCode y los archivos AGENTS.md.",
   "version": "0.0.9",
   "publisher": "NovaSystemsMx",
@@ -31,21 +31,21 @@
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "opencodeSkillVisualizer",
+          "id": "opencodeVisualizer",
           "title": "OpenCode Skills",
           "icon": "media/icon.svg"
         }
       ]
     },
     "views": {
-      "opencodeSkillVisualizer": [
+      "opencodeVisualizer": [
         {
-          "id": "opencodeSkillVisualizer.skills",
+          "id": "opencodeVisualizer.skills",
           "name": "Skills",
           "icon": "media/icon.svg"
         },
         {
-          "id": "opencodeSkillVisualizer.agents",
+          "id": "opencodeVisualizer.agents",
           "name": "AGENTS.md",
           "icon": "media/icon.svg"
         }
@@ -53,7 +53,7 @@
     },
     "commands": [
       {
-        "command": "opencodeSkillVisualizer.refresh",
+        "command": "opencodeVisualizer.refresh",
         "title": "OpenCode: Refrescar skills",
         "icon": "$(refresh)"
       }
@@ -61,21 +61,21 @@
     "menus": {
       "view/title": [
         {
-          "command": "opencodeSkillVisualizer.refresh",
-          "when": "view == opencodeSkillVisualizer.skills",
+          "command": "opencodeVisualizer.refresh",
+          "when": "view == opencodeVisualizer.skills",
           "group": "navigation"
         },
         {
-          "command": "opencodeSkillVisualizer.refresh",
-          "when": "view == opencodeSkillVisualizer.agents",
+          "command": "opencodeVisualizer.refresh",
+          "when": "view == opencodeVisualizer.agents",
           "group": "navigation"
         }
       ]
     },
     "configuration": {
-      "title": "OpenCode Skill Visualizer",
+      "title": "OpenCode Visualizer",
       "properties": {
-        "opencodeSkillVisualizer.includeCompatibilitySkills": {
+        "opencodeVisualizer.includeCompatibilitySkills": {
           "type": "boolean",
           "default": true,
           "description": "Incluir skills de las rutas de compatibilidad .claude/skills y .agents/skills."

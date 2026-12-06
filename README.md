@@ -26,7 +26,7 @@ Nombre oficial del proyecto y del repositorio: `opencode-visualizer-vsx`.
 | Local | `.opencode/skills`, `.claude/skills`, `.agents/skills` desde el workspace hacia la raíz |
 | Instrucciones | `~/.config/opencode/AGENTS.md` y `AGENTS.md` desde el workspace hacia la raíz |
 
-Las rutas de compatibilidad se pueden desactivar con `opencodeSkillVisualizer.includeCompatibilitySkills`.
+Las rutas de compatibilidad se pueden desactivar con `opencodeVisualizer.includeCompatibilitySkills`.
 
 ## Desarrollo
 

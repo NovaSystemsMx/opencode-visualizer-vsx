@@ -6,6 +6,18 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [0.0.7] - 2026-12-05
+
+### Cambiado
+
+- Publisher de la extensión cambiado a `NovaSystemsMx`.
+
+## [0.0.6] - 2026-12-05
+
+### Cambiado
+
+- Eliminados los `activationEvents` manuales; VS Code los genera desde `contributes.views`.
+
 ## [0.0.5] - 2026-12-05
 
 ### Cambiado

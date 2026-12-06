@@ -76,6 +76,7 @@ No lista agentes/subagentes, comandos, plugins, MCP ni otros recursos de OpenCod
 - `engines.vscode` fijado en `^1.85.0` y `@types/vscode` en `1.85.0` para no depender de APIs nuevas.
 - Bundle con target `node18` y `vscode` como external.
 - Las vistas `Skills` y `AGENTS.md` comparten un único `SkillsModelStore`; si no hay datos muestran un mensaje en la vista.
+- No se declaran `activationEvents`: VS Code los genera automáticamente desde `contributes` (vistas y comandos).
 
 ## Versionado
 

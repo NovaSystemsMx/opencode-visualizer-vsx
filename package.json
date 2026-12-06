@@ -2,8 +2,8 @@
   "name": "opencode-skill-visualizer",
   "displayName": "OpenCode Skill Visualizer",
   "description": "Lista las skills globales y locales de OpenCode y los archivos AGENTS.md.",
-  "version": "0.0.5",
-  "publisher": "ivanm",
+  "version": "0.0.7",
+  "publisher": "NovaSystemsMx",
   "license": "MIT",
   "engines": {
     "vscode": "^1.85.0"
@@ -16,10 +16,6 @@
     "skills",
     "agents",
     "ai"
-  ],
-  "activationEvents": [
-    "onView:opencodeSkillVisualizer.skills",
-    "onView:opencodeSkillVisualizer.agents"
   ],
   "main": "./dist/extension.js",
   "contributes": {

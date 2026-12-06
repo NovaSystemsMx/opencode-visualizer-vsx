@@ -6,6 +6,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-05
+
 ### Cambiado
 
 - Nombre oficial del proyecto y del repositorio: `opencode-visualizer-vsx`.

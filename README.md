@@ -1,6 +1,8 @@
-# OpenCode Skill Visualizer
+# OpenCode Visualizer
 
 Extensión para VS Code y forks compatibles con VSIX que lista las skills globales y locales de OpenCode, además de los archivos `AGENTS.md` con contenido.
+
+Nombre oficial del proyecto y del repositorio: `opencode-visualizer-vsx`.
 
 ## Características
 

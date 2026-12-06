@@ -4,6 +4,8 @@
 
 ## Proyecto
 
+Nombre oficial del proyecto y del repositorio: `opencode-visualizer-vsx`.
+
 Extensión para VS Code y sus forks (cualquier editor que acepte el formato VSIX) que lista **únicamente**:
 
 - Skills globales y locales de OpenCode.

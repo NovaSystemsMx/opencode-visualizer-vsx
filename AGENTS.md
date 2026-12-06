@@ -80,6 +80,7 @@ No lista agentes/subagentes, comandos, plugins, MCP ni otros recursos de OpenCod
 - Las vistas `Skills` y `AGENTS.md` comparten un único `SkillsModelStore`; si no hay datos muestran un mensaje en la vista.
 - No se declaran `activationEvents`: VS Code los genera automáticamente desde `contributes` (vistas y comandos).
 - El manifiesto declara `icon: media/icon.png` (PNG 128x128).
+- Cada entrada de `contributes.views` declara `icon` (el esquema de VS Code lo exige junto a `id` y `name`).
 
 ## Versionado
 

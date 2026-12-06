@@ -6,6 +6,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [0.0.8] - 2026-12-05
+
+### Añadido
+
+- Icono de la extensión en `media/icon.png` (128x128) y propiedad `icon` en el manifiesto.
+
 ## [0.0.7] - 2026-12-05
 
 ### Cambiado

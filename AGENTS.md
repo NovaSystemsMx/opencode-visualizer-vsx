@@ -64,6 +64,8 @@ No lista agentes/subagentes, comandos, plugins, MCP ni otros recursos de OpenCod
 - `src/frontmatter.ts`: parser mínimo del frontmatter, con soporte para valores inline, mapas anidados y block scalars (`>`/`|`).
 - `src/types.ts`: tipos compartidos.
 - `media/icon.svg`: icono monocromo de la Activity Bar.
+- `media/extension-icon.svg`: fuente vectorial del icono de la extensión.
+- `media/icon.png`: icono 128x128 declarado en el manifiesto.
 - `dist/extension.js`: bundle generado; no editar a mano.
 - `CHANGELOG.md`: historial de cambios del proyecto.
 - `scripts/release.js`: versiona `[Unreleased]` y actualiza los archivos de versión al empaquetar.
@@ -77,6 +79,7 @@ No lista agentes/subagentes, comandos, plugins, MCP ni otros recursos de OpenCod
 - Bundle con target `node18` y `vscode` como external.
 - Las vistas `Skills` y `AGENTS.md` comparten un único `SkillsModelStore`; si no hay datos muestran un mensaje en la vista.
 - No se declaran `activationEvents`: VS Code los genera automáticamente desde `contributes` (vistas y comandos).
+- El manifiesto declara `icon: media/icon.png` (PNG 128x128).
 
 ## Versionado
 

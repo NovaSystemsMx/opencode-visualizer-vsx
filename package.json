@@ -5,6 +5,14 @@
   "version": "0.0.9",
   "publisher": "NovaSystemsMx",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/NovaSystemsMx/opencode-visualizer-vsx.git"
+  },
+  "homepage": "https://github.com/NovaSystemsMx/opencode-visualizer-vsx#readme",
+  "bugs": {
+    "url": "https://github.com/NovaSystemsMx/opencode-visualizer-vsx/issues"
+  },
   "engines": {
     "vscode": "^1.85.0"
   },

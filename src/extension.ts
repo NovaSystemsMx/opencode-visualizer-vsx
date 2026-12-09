@@ -46,15 +46,15 @@ export function activate(context: vscode.ExtensionContext): void {
     log.appendLine(`No se pudo registrar la vista OPENCODE: ${String(error)}`);
   }
   const skillsView = vscode.window.createTreeView(SKILLS_VIEW_ID, {
-    treeDataProvider: new SectionTreeDataProvider('skills', store, context.extensionUri),
+    treeDataProvider: new SectionTreeDataProvider('skills', store),
     showCollapseAll: true,
   });
   const agentsView = vscode.window.createTreeView(AGENTS_VIEW_ID, {
-    treeDataProvider: new SectionTreeDataProvider('agents', store, context.extensionUri),
+    treeDataProvider: new SectionTreeDataProvider('agents', store),
     showCollapseAll: true,
   });
   const mcpView = vscode.window.createTreeView(MCP_VIEW_ID, {
-    treeDataProvider: new SectionTreeDataProvider('mcp', store, context.extensionUri),
+    treeDataProvider: new SectionTreeDataProvider('mcp', store),
     showCollapseAll: true,
   });
   context.subscriptions.push(...(opencodeView ? [opencodeView] : []), skillsView, agentsView, mcpView);
@@ -101,7 +101,7 @@ export function activate(context: vscode.ExtensionContext): void {
       store.current;
     const totalSkills = localSkills.length + globalSkills.length;
 
-    statusBar.text = `$(symbol-method) ${totalSkills}  $(file) ${agentsFiles.length}  $(server) ${mcpServers.length}`;
+    statusBar.text = `$(symbol-method) ${totalSkills}  $(file) ${agentsFiles.length}  $(database) ${mcpServers.length}`;
 
     const tooltip = new vscode.MarkdownString();
     tooltip.appendMarkdown('**OpenCode Visualizer**\n\n');
@@ -881,7 +881,7 @@ class OpenCodeActionsWebviewProvider implements vscode.WebviewViewProvider {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}';">
 <style>
   body { font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); color: var(--vscode-foreground); margin: 0; padding: 12px; }
-  button.action { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid var(--vscode-input-border, transparent); border-radius: 8px; background: var(--vscode-input-background); color: var(--vscode-foreground); font: inherit; font-weight: 500; cursor: pointer; }
+  button.action { display: flex; align-items: center; justify-content: center; gap: 8px; width: 90%; height: 34px; margin: 0 auto 10px; padding: 6px 12px; box-sizing: border-box; border: 1px solid var(--vscode-input-border, transparent); border-radius: 8px; background: var(--vscode-input-background); color: var(--vscode-foreground); font: inherit; font-weight: 500; cursor: pointer; }
   button.action:hover { background: var(--vscode-list-hoverBackground); }
   button.action:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 2px; }
   button.action svg { flex: none; }

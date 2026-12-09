@@ -6,6 +6,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Cambiado
+
+- El icono de los servidores MCP pasa del codicon `server` al `database` (cilindro de discos), igual que en la barra de estado.
+- El icono de los nodos `AGENTS.md` pasa al codicon `file` (documento con la esquina doblada), igual que en la barra de estado.
+- Los botones de la webview `OPENCODE` ocupan el 90% del ancho, centrados y con altura/padding uniformes y más bajos (34px).
+
 ## [0.2.5] - 2026-12-08
 
 ### Cambiado

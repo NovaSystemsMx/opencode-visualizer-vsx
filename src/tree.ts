@@ -220,7 +220,6 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
   constructor(
     private readonly section: SectionId,
     private readonly store: SkillsModelStore,
-    private readonly extensionUri: vscode.Uri,
   ) {}
 
   getChildren(element?: TreeNode): TreeNode[] {
@@ -359,7 +358,7 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
     item.id = `mcp:${server.scope}:${server.name}`;
     item.description = server.disabled ? `${server.type} (disabled)` : server.type;
     item.contextValue = server.disabled ? 'opencodeMcpServerDisabled' : 'opencodeMcpServer';
-    item.iconPath = new vscode.ThemeIcon('server');
+    item.iconPath = new vscode.ThemeIcon('database');
     item.tooltip = this.createMcpTooltip(server);
     item.command = {
       command: 'opencodeVisualizer.openFile',
@@ -392,7 +391,7 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
     item.id = `agents:${file.filePath}`;
     item.description = file.scope === 'global' ? 'global' : file.label;
     item.contextValue = 'opencodeAgents';
-    item.iconPath = vscode.Uri.joinPath(this.extensionUri, 'media', 'agents.svg');
+    item.iconPath = new vscode.ThemeIcon('file');
     item.tooltip = new vscode.MarkdownString(`\`${file.filePath}\``);
     item.command = {
       command: 'opencodeVisualizer.openFile',

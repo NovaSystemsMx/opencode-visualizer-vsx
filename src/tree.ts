@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { AgentsFile, McpConfigIssue, McpServer, SkillEntry, SkillsModel } from './types';
 
-export type SectionId = 'skills' | 'agents' | 'mcp' | 'opencode';
+export type SectionId = 'skills' | 'agents' | 'mcp';
 
 export type SortMode = 'name' | 'path' | 'modified';
 
@@ -225,13 +225,11 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
 
   getChildren(element?: TreeNode): TreeNode[] {
     if (!element) {
-      if (this.section === 'opencode') {
-        return [];
-      }
-      return [
+      const scopes: ScopeNode[] = [
         { kind: 'scope', section: this.section, id: 'workspace', label: 'Workspace' },
         { kind: 'scope', section: this.section, id: 'global', label: 'Global' },
       ];
+      return scopes.filter((scope) => this.countFor(scope.id) > 0);
     }
 
     if (element.kind !== 'scope') {
@@ -361,7 +359,7 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
     item.id = `mcp:${server.scope}:${server.name}`;
     item.description = server.disabled ? `${server.type} (disabled)` : server.type;
     item.contextValue = server.disabled ? 'opencodeMcpServerDisabled' : 'opencodeMcpServer';
-    item.iconPath = new vscode.ThemeIcon('server-environment');
+    item.iconPath = vscode.Uri.joinPath(this.extensionUri, 'media', 'mcp.svg');
     item.tooltip = this.createMcpTooltip(server);
     item.command = {
       command: 'opencodeVisualizer.openFile',

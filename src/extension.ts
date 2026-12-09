@@ -19,7 +19,7 @@ import {
   upsertMcpServer,
 } from './mcp';
 import { SectionTreeDataProvider, SkillsModelStore, SortMode, TreeNode } from './tree';
-import { ProblemSeverity, SkillsModel } from './types';
+import { McpServer, ProblemSeverity, SkillsModel } from './types';
 
 const SKILLS_VIEW_ID = 'opencodeVisualizer.skills';
 const AGENTS_VIEW_ID = 'opencodeVisualizer.agents';
@@ -36,11 +36,12 @@ export function activate(context: vscode.ExtensionContext): void {
 
   const store = new SkillsModelStore(createModelLoader(log), log, context.globalState);
 
-  let opencodeView: vscode.TreeView<TreeNode> | undefined;
+  let opencodeView: vscode.Disposable | undefined;
   try {
-    opencodeView = vscode.window.createTreeView(OPENCODE_VIEW_ID, {
-      treeDataProvider: new SectionTreeDataProvider('opencode', store, context.extensionUri),
-    });
+    opencodeView = vscode.window.registerWebviewViewProvider(
+      OPENCODE_VIEW_ID,
+      new OpenCodeActionsWebviewProvider(),
+    );
   } catch (error) {
     log.appendLine(`No se pudo registrar la vista OPENCODE: ${String(error)}`);
   }
@@ -100,7 +101,7 @@ export function activate(context: vscode.ExtensionContext): void {
       store.current;
     const totalSkills = localSkills.length + globalSkills.length;
 
-    statusBar.text = `$(symbol-method) ${totalSkills}  $(book) ${agentsFiles.length}  $(server-environment) ${mcpServers.length}`;
+    statusBar.text = `$(symbol-method) ${totalSkills}  $(file) ${agentsFiles.length}  $(server-environment) ${mcpServers.length}`;
 
     const tooltip = new vscode.MarkdownString();
     tooltip.appendMarkdown('**OpenCode Visualizer**\n\n');
@@ -157,6 +158,12 @@ export function activate(context: vscode.ExtensionContext): void {
     ),
     vscode.commands.registerCommand('opencodeVisualizer.enableMcpServer', (node?: TreeNode) =>
       changeMcpServerDisabled(store, log, node, false),
+    ),
+    vscode.commands.registerCommand('opencodeVisualizer.disableAllMcpServers', () =>
+      setAllMcpServersDisabled(store, log, true),
+    ),
+    vscode.commands.registerCommand('opencodeVisualizer.enableAllMcpServers', () =>
+      setAllMcpServersDisabled(store, log, false),
     ),
     vscode.commands.registerCommand('opencodeVisualizer.deleteMcpServer', (node?: TreeNode) =>
       deleteMcpServer(store, log, node),
@@ -780,6 +787,131 @@ async function sortView(store: SkillsModelStore): Promise<void> {
   }
 }
 
+async function setAllMcpServersDisabled(
+  store: SkillsModelStore,
+  log: vscode.OutputChannel,
+  disabled: boolean,
+): Promise<void> {
+  const all = store.current.mcpServers;
+  if (all.length === 0) {
+    void vscode.window.showInformationMessage('No hay servidores MCP configurados.');
+    return;
+  }
+
+  const targets = all.filter((server) => server.disabled !== disabled);
+  if (targets.length === 0) {
+    void vscode.window.showInformationMessage(
+      disabled
+        ? 'Todos los servidores MCP ya están deshabilitados.'
+        : 'Todos los servidores MCP ya están habilitados.',
+    );
+    return;
+  }
+
+  const byFile = new Map<string, McpServer[]>();
+  for (const server of targets) {
+    const list = byFile.get(server.filePath) ?? [];
+    list.push(server);
+    byFile.set(server.filePath, list);
+  }
+
+  let changed = 0;
+  const failures: string[] = [];
+
+  for (const [filePath, list] of byFile) {
+    try {
+      const raw = await fs.promises.readFile(filePath, 'utf8');
+      let current = raw;
+      for (const server of list) {
+        const output = setMcpServerDisabled(current, server.name, disabled);
+        if (output === undefined) {
+          failures.push(server.name);
+          log.appendLine(`No se pudo actualizar el servidor MCP ${server.name} en ${filePath}.`);
+          continue;
+        }
+        if (output !== current) {
+          current = output;
+          changed += 1;
+        }
+      }
+      if (current !== raw) {
+        await fs.promises.writeFile(filePath, current, 'utf8');
+      }
+    } catch (error) {
+      log.appendLine(
+        `No se pudieron actualizar los servidores MCP en ${filePath}: ${String(error)}`,
+      );
+      failures.push(...list.map((server) => server.name));
+    }
+  }
+
+  log.appendLine(
+    `Servidores MCP ${disabled ? 'deshabilitados' : 'habilitados'} en bloque: ${changed} en ${byFile.size} archivo(s).`,
+  );
+  await store.refresh();
+  void vscode.window.showInformationMessage(
+    `Se ${disabled ? 'deshabilitaron' : 'habilitaron'} ${changed} servidores MCP.`,
+  );
+  if (failures.length > 0) {
+    void vscode.window.showWarningMessage(
+      `No se pudieron actualizar: ${failures.join(', ')}. Revisa el canal de salida.`,
+    );
+  }
+}
+
+class OpenCodeActionsWebviewProvider implements vscode.WebviewViewProvider {
+  resolveWebviewView(webviewView: vscode.WebviewView): void {
+    webviewView.webview.options = { enableScripts: true };
+    webviewView.webview.html = this.getHtml(webviewView.webview);
+    webviewView.webview.onDidReceiveMessage((message: { command?: string }) => {
+      if (message.command === 'launch') {
+        launchOpenCode();
+      } else if (message.command === 'resume') {
+        resumeOpenCodeSession();
+      }
+    });
+  }
+
+  private getHtml(webview: vscode.Webview): string {
+    const nonce = randomNonce();
+    return `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}';">
+<style>
+  body { font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); color: var(--vscode-foreground); margin: 0; padding: 12px; }
+  button.action { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 10px 12px; margin-bottom: 10px; border: 1px solid var(--vscode-button-border, transparent); border-radius: 8px; background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); font: inherit; cursor: pointer; }
+  button.action:hover { background: var(--vscode-button-secondaryHoverBackground); }
+  button.action:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 2px; }
+  button.action svg { flex: none; }
+</style>
+</head>
+<body>
+  <button class="action" data-command="launch"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><polyline points="7 9 11 12 7 15"/><line x1="13" y1="15" x2="17" y2="15"/></svg><span>Abrir OpenCode</span></button>
+  <button class="action" data-command="resume"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 4 3 9 8 9"/><polyline points="12 7 12 12 15.5 14"/></svg><span>Reanudar última sesión</span></button>
+  <script nonce="${nonce}">
+    const vscode = acquireVsCodeApi();
+    document.querySelectorAll('button.action').forEach((button) => {
+      button.addEventListener('click', () => {
+        vscode.postMessage({ command: button.getAttribute('data-command') });
+      });
+    });
+  </script>
+</body>
+</html>`;
+  }
+}
+
+function randomNonce(): string {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  let value = '';
+  for (let index = 0; index < 32; index += 1) {
+    value += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return value;
+}
+
 function showOpenCodeDefaults(store: SkillsModelStore): void {
   const model = store.current.defaultModel ?? 'no configurado';
   const agent = store.current.defaultAgent ?? 'no configurado';
@@ -817,6 +949,8 @@ async function showMenu(store: SkillsModelStore): Promise<void> {
     { label: '$(history) Reanudar última sesión', run: 'opencodeVisualizer.resumeOpenCode' },
     { label: '$(plug) Open MCP Config', run: 'opencodeVisualizer.openMcpConfig' },
     { label: '$(add) Añadir servidor MCP', run: 'opencodeVisualizer.addMcpServer' },
+    { label: '$(circle-slash) Deshabilitar todos los MCP', run: 'opencodeVisualizer.disableAllMcpServers' },
+    { label: '$(check) Habilitar todos los MCP', run: 'opencodeVisualizer.enableAllMcpServers' },
     { label: '$(add) Crear skill', run: 'opencodeVisualizer.createSkill' },
     { label: '$(add) Crear AGENTS.md', run: 'opencodeVisualizer.createAgentsFile' },
   ];

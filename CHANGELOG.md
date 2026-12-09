@@ -6,6 +6,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Cambiado
+
+- Los subgrupos `Workspace`/`Global` sin elementos no se muestran en ninguna vista (antes se veía la fila vacía con `0`).
+- El icono de los nodos `AGENTS.md` es un SVG propio de documento con la esquina doblada (`media/agents.svg`); el conteo de la barra de estado mantiene el codicon `file`.
+- La barra de título de `MCP SERVERS` añade *Deshabilitar todos* y *Habilitar todos*.
+- Cada servidor MCP muestra un icono en línea para habilitarlo o deshabilitarlo según su estado.
+- La vista `OPENCODE` es ahora una webview con botones anchos estilo Kiro para Abrir/Reanudar (además de los iconos de su cabecera).
+- El icono de los servidores MCP es un SVG propio de base de datos (`media/mcp.svg`) en vez del codicon `server-environment`.
+
 ## [0.2.3] - 2026-12-08
 
 ### Cambiado

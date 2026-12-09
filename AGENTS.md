@@ -35,15 +35,15 @@ No lista agentes/subagentes, comandos, plugins ni otros recursos de OpenCode.
 ## UI
 
 - Cuatro vistas propias en la Activity Bar: `OPENCODE`, `SKILLS`, `AGENT STEERING` y `MCP SERVERS`.
-- Dentro de cada vista, subgrupos `Workspace` y `Global`, en ese orden. Las filas de scope no llevan icono: solo la flecha del desplegable.
+- Dentro de cada vista, subgrupos `Workspace` y `Global`, en ese orden. Las filas de scope no llevan icono: solo la flecha del desplegable. Un subgrupo sin elementos no se muestra.
 - Los nodos de skill abren su archivo (`SKILL.md` o `<id>.md`); los de `AGENTS.md` y los de MCP abren el archivo correspondiente.
 - En los nodos de skill, la descripción del frontmatter se muestra a la derecha; se trunca con `…` a 80 caracteres y se omite si falta o repite el nombre. El texto completo queda en el tooltip.
 - La vista `MCP SERVERS` muestra el tipo (`local`/`remote`) a la derecha y el comando o URL en el tooltip.
 - Botón `Open MCP Config` en la barra de `MCP SERVERS`: abre el archivo de configuración existente de mayor precedencia y lo crea con `mcp.servers` vacío si no existe.
 - Botón `+` en `MCP SERVERS`: asistente para añadir servidores `local` o `remote`, con nombre, comando o URL y variables de entorno o headers opcionales.
-- Acciones de contexto en los servidores MCP: habilitar o deshabilitar (`disabled`) y eliminar con confirmación.
+- Acciones de contexto en los servidores MCP: habilitar o deshabilitar (`disabled`) y eliminar con confirmación. La barra de título añade *Deshabilitar todos* y *Habilitar todos*, y cada fila lleva un icono en línea para habilitar o deshabilitar ese servidor.
 - Los archivos de configuración MCP inválidos se muestran como nodos de error o aviso dentro de su scope, con el mensaje y acceso directo al archivo.
-- Iconos `Abrir OpenCode` y `Reanudar última sesión` en la cabecera de la vista `OPENCODE` (primera vista, sin contenido): visibles arriba del panel sin desplegar nada y una sola vez. Abrir reutiliza la terminal llamada `opencode` o crea una en el área del editor (`ViewColumn.Beside`) y ejecuta `opencode`; Reanudar abre una terminal nueva con `opencode --continue`.
+- La vista `OPENCODE` es una webview con dos botones anchos al estilo Kiro para Abrir/Reanudar, además de los mismos iconos en su cabecera. Abrir reutiliza la terminal llamada `opencode` o crea una en el área del editor (`ViewColumn.Beside`) y ejecuta `opencode`; Reanudar abre una terminal nueva con `opencode --continue`.
 - `Ctrl+Alt+K` inserta `@ruta` del archivo o de la selección en la terminal activa `opencode`: `@ruta#linea` para una línea y `@ruta#inicio-fin` para un rango. No añade salto de línea.
 - `Ctrl+Escape` abre OpenCode (reutiliza la terminal) y `Ctrl+Shift+Escape` crea una terminal nueva.
 - `Reanudar última sesión` abre una terminal nueva `opencode` con `opencode --continue`.
@@ -81,7 +81,7 @@ No lista agentes/subagentes, comandos, plugins ni otros recursos de OpenCode.
 
 ## Estructura
 
-- `src/extension.ts`: activación, comandos, watchers y refresco.
+- `src/extension.ts`: activación, comandos, watchers, refresco y la webview de la vista `OPENCODE`.
 - `src/discovery.ts`: rutas, escaneo, precedencia y descubrimiento de `AGENTS.md`.
 - `src/tree.ts`: almacén del modelo, TreeDataProvider por vista y nodos.
 - `src/mcp.ts`: rutas de configuración, parser JSONC y descubrimiento de servidores MCP.
@@ -103,6 +103,7 @@ No lista agentes/subagentes, comandos, plugins ni otros recursos de OpenCode.
 - `Open MCP Config` ofrece elegir workspace o global cuando hay workspace abierto y abre el archivo existente de mayor precedencia (`.opencode/opencode.jsonc`, `.opencode/opencode.json`, `opencode.jsonc` u `opencode.json`); si no existe ninguno, lo crea con `$schema` y `mcp.servers` vacío en la raíz del workspace o en `~/.config/opencode`.
 - El asistente de MCP escribe en ese mismo archivo y conserva comentarios y comas finales insertando en `mcp.servers`; si esa estructura no existe, reescribe el JSON y avisa de la pérdida de comentarios. No sobrescribe servidores con el mismo nombre.
 - El CLI de OpenCode solo expone `list`, `add`, `auth` y `logout`; habilitar, deshabilitar y eliminar servidores se hace editando `mcp.servers` con el mismo parser que conserva JSONC, y no se reescribe el archivo si la entrada no se localiza.
+- *Deshabilitar todos* y *Habilitar todos* agrupan los servidores por archivo, aplican el cambio servidor a servidor con ese mismo parser, escriben una vez por archivo, refrescan una sola vez y resumen los fallos.
 - Los problemas de configuración MCP se guardan en `mcpIssues` y se muestran tanto en el árbol (antes que los servidores y contando para el scope) como en el panel Problemas.
 - `model` y `default_agent` se leen en el mismo recorrido de configuración que los servidores MCP, así que la última configuración aplicable gana; se muestran tal cual, sin resolver variables `{env:...}`.
 - Las variables de entorno del asistente se escriben como `CLAVE=valor` y los headers como `Clave: valor`, separados por comas.
@@ -117,9 +118,10 @@ No lista agentes/subagentes, comandos, plugins ni otros recursos de OpenCode.
 - `engines.vscode` fijado en `^1.85.0` y `@types/vscode` en `1.85.0` para no depender de APIs nuevas.
 - Bundle con target `node18` y `vscode` como external.
 - Las vistas `SKILLS`, `AGENT STEERING` y `MCP SERVERS` comparten un único `SkillsModelStore`; si no hay datos muestran un mensaje en la vista.
-- VS Code no permite botones en la cabecera del contenedor, botones sueltos sobre el panel ni fijar una vista expandida. Por eso Abrir/Reanudar van en la cabecera de la vista `OPENCODE` (primera vista y sin contenido que desplegar): visibles aunque se pliegue y una sola vez. La vista `OPENCODE` se registra con `try/catch` para tolerar reinicios del Extension Host posteriores a una actualización.
+- VS Code no permite botones en la cabecera del contenedor, botones sueltos sobre el panel ni fijar una vista expandida; los botones anchos estilo Kiro solo se pueden dibujar en una webview. Por eso la vista `OPENCODE` es una webview con Abrir/Reanudar dentro y los mismos iconos en su cabecera. Su registro va con `try/catch` para tolerar reinicios del Extension Host posteriores a una actualización.
 - El título del contenedor en la Activity Bar es `OPENCODE SETTINGS` (mayúsculas), no `OpenCode` a secas (podría confundirse con la extensión oficial `sst-dev.opencode`) ni `OpenCode Skills` (la extensión ya cubre más que skills).
-- Los nodos `AGENTS.md` usan el SVG propio `media/agents.svg` (monograma AG) como icono en vez de un codicon.
+- Los nodos `AGENTS.md` usan un icono SVG propio de documento con la esquina doblada (`media/agents.svg`); el conteo de la barra de estado usa el codicon `file`.
+- Los nodos de servidor MCP usan el SVG propio `media/mcp.svg` (cilindro de base de datos) como icono en vez de un codicon.
 - El filtro y el criterio de orden viven en `SkillsModelStore` y aplican a las tres vistas; los favoritos se guardan en `globalState` con la clave `opencodeVisualizer.favorites` usando la ruta del archivo de la skill.
 - Los diagnósticos se publican con `vscode.languages.createDiagnosticCollection`: error para JSON inválido, warning para IDs duplicados o frontmatter inválido e info para `AGENTS.md` vacío.
 - No se declaran `activationEvents`: VS Code los genera automáticamente desde `contributes` (vistas y comandos).

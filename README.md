@@ -7,10 +7,11 @@ Nombre oficial del proyecto y del repositorio: `opencode-visualizer-vsx`.
 ## Características
 
 - Panel propio en la Activity Bar con cuatro vistas:
-  - `OPENCODE`: cabecera con `Abrir OpenCode` y `Reanudar última sesión`, sin contenido desplegable.
+  - `OPENCODE`: botones Abrir OpenCode y Reanudar última sesión dentro de la vista (y en su cabecera).
   - `SKILLS`: dividida en `Workspace` y `Global`.
   - `AGENT STEERING`: dividida en `Workspace` y `Global`.
   - `MCP SERVERS`: dividida en `Workspace` y `Global`.
+  Los subgrupos sin elementos no se muestran.
 - Skills globales de `~/.config/opencode/skills` y rutas de compatibilidad.
 - Skills locales de `.opencode/skills` del workspace y sus directorios superiores.
 - Archivos `AGENTS.md` globales y de proyecto que existan y no estén vacíos.
@@ -18,7 +19,7 @@ Nombre oficial del proyecto y del repositorio: `opencode-visualizer-vsx`.
 - Botón `Open MCP Config` para abrir el archivo de configuración y dar de alta servidores MCP.
 - Asistente `Añadir servidor MCP` para registrar servidores `local` o `remote` con comando o URL.
 - Acciones para habilitar, deshabilitar y eliminar servidores MCP desde el árbol.
-- Iconos `Abrir OpenCode` y `Reanudar última sesión` en la cabecera de la vista `OPENCODE` (primera vista, sin contenido que desplegar): Abrir reutiliza la terminal `opencode` o crea una en el área del editor y ejecuta `opencode`; Reanudar abre una terminal nueva con `opencode --continue`.
+- Vista `OPENCODE` (primera) con botones anchos estilo Kiro para abrir OpenCode o reanudar la última sesión, además de los iconos en su cabecera: Abrir reutiliza la terminal `opencode` o crea una en el área del editor y ejecuta `opencode`; Reanudar abre una terminal nueva con `opencode --continue`.
 - `Ctrl+Alt+K` inserta `@ruta` del archivo o de la selección en la terminal activa de OpenCode.
 - `Ctrl+Escape` abre OpenCode y `Ctrl+Shift+Escape` abre una terminal nueva.
 - Botón de creación en `SKILLS` y `AGENT STEERING`: genera una skill o un `AGENTS.md` desde plantilla, en el workspace o global, con plantillas de steering para producto, tecnología y estructura.
@@ -77,7 +78,7 @@ El botón `+` abre el asistente `Añadir servidor MCP`. Pregunta el scope (`Work
 
 El asistente escribe en el archivo de configuración existente de mayor precedencia y, si no hay ninguno, crea el `opencode.json` del scope elegido. Si el archivo ya tiene `mcp.servers`, inserta el servidor conservando comentarios y comas finales; si esa estructura no existe, reescribe el JSON y avisa de que se pierden los comentarios. No sobrescribe un servidor con el mismo nombre.
 
-El menú de contexto de cada servidor permite habilitarlo o deshabilitarlo (escribe o cambia `disabled`) y eliminarlo con confirmación. Ambos cambios se aplican directamente sobre `mcp.servers` conservando comentarios y comas finales, porque el CLI de OpenCode solo expone `list`, `add`, `auth` y `logout`. Si el servidor no se puede localizar en el archivo, se muestra un error en lugar de reescribir la configuración.
+El menú de contexto de cada servidor permite habilitarlo o deshabilitarlo (escribe o cambia `disabled`) y eliminarlo con confirmación. Ambos cambios se aplican directamente sobre `mcp.servers` conservando comentarios y comas finales, porque el CLI de OpenCode solo expone `list`, `add`, `auth` y `logout`. Si el servidor no se puede localizar en el archivo, se muestra un error en lugar de reescribir la configuración. La barra de título de `MCP SERVERS` incluye *Deshabilitar todos* y *Habilitar todos* (aplican el cambio a cada servidor conservando el JSONC), y cada fila muestra un icono en línea para deshabilitar si está activo o habilitar si está deshabilitado.
 
 Si un archivo de configuración tiene JSON inválido, `mcp.servers` no es un objeto o una entrada de servidor no es válida, la vista muestra un nodo de error o aviso dentro del scope correspondiente. La etiqueta es el nombre del archivo, la descripción el mensaje y el tooltip la ruta completa; al pulsarlo se abre el archivo. Los mismos problemas aparecen en el panel Problemas.
 

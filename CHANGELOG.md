@@ -6,6 +6,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-12-08
+
 ### Cambiado
 
 - Los botones de la webview `OPENCODE` usan variables de tema neutras (`input.background`) en vez de las de botón secundario (amarillo en Antigravity).

@@ -6,6 +6,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-08
+
 ### Cambiado
 
 - El contenedor de la Activity Bar pasa a llamarse "OpenCode Settings".

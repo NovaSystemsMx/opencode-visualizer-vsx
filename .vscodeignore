@@ -11,3 +11,4 @@ docs/**
 **/*.map
 **/*.ts
 !dist/extension.js
+.kiro/**

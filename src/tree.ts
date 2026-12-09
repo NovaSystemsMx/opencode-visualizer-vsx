@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { AgentsFile, McpConfigIssue, McpServer, SkillEntry, SkillsModel } from './types';
 
-export type SectionId = 'skills' | 'agents' | 'mcp' | 'opencode';
+export type SectionId = 'skills' | 'agents' | 'mcp';
 
 export type SortMode = 'name' | 'path' | 'modified';
 
@@ -34,13 +34,7 @@ interface McpIssueNode {
   issue: McpConfigIssue;
 }
 
-interface ActionNode {
-  kind: 'action';
-  action: 'launch' | 'resume';
-  label: string;
-}
-
-export type TreeNode = ScopeNode | SkillNode | AgentsNode | McpNode | McpIssueNode | ActionNode;
+export type TreeNode = ScopeNode | SkillNode | AgentsNode | McpNode | McpIssueNode;
 
 const EMPTY_MODEL: SkillsModel = {
   globalSkills: [],
@@ -230,12 +224,6 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
 
   getChildren(element?: TreeNode): TreeNode[] {
     if (!element) {
-      if (this.section === 'opencode') {
-        return [
-          { kind: 'action', action: 'launch', label: 'Abrir OpenCode' },
-          { kind: 'action', action: 'resume', label: 'Reanudar última sesión' },
-        ];
-      }
       return [
         { kind: 'scope', section: this.section, id: 'workspace', label: 'Workspace' },
         { kind: 'scope', section: this.section, id: 'global', label: 'Global' },
@@ -276,9 +264,6 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
     if (element.kind === 'mcp') {
       return this.createMcpItem(element.server);
     }
-    if (element.kind === 'action') {
-      return this.createActionItem(element);
-    }
     if (element.kind === 'mcpIssue') {
       return this.createMcpIssueItem(element.issue);
     }
@@ -296,23 +281,6 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
       );
     }
     return this.store.getAgents(scope === 'global' ? 'global' : 'project').length;
-  }
-
-  private createActionItem(node: ActionNode): vscode.TreeItem {
-    const isLaunch = node.action === 'launch';
-    const item = new vscode.TreeItem(node.label, vscode.TreeItemCollapsibleState.None);
-
-    item.id = `action:${node.action}`;
-    item.contextValue = 'opencodeAction';
-    item.iconPath = new vscode.ThemeIcon(isLaunch ? 'terminal' : 'history');
-    item.command = {
-      command: isLaunch
-        ? 'opencodeVisualizer.launchOpenCode'
-        : 'opencodeVisualizer.resumeOpenCode',
-      title: node.label,
-    };
-
-    return item;
   }
 
   private createScopeItem(node: ScopeNode): vscode.TreeItem {
@@ -423,7 +391,7 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
     item.id = `agents:${file.filePath}`;
     item.description = file.scope === 'global' ? 'global' : file.label;
     item.contextValue = 'opencodeAgents';
-    item.iconPath = new vscode.ThemeIcon('file-text');
+    item.iconPath = new vscode.ThemeIcon('book');
     item.tooltip = new vscode.MarkdownString(`\`${file.filePath}\``);
     item.command = {
       command: 'opencodeVisualizer.openFile',

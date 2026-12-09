@@ -34,7 +34,7 @@ No lista agentes/subagentes, comandos, plugins ni otros recursos de OpenCode.
 
 ## UI
 
-- Cuatro vistas propias en la Activity Bar: `OPENCODE`, `SKILLS`, `AGENT STEERING` y `MCP SERVERS`.
+- Tres vistas propias en la Activity Bar: `SKILLS`, `AGENT STEERING` y `MCP SERVERS`.
 - Dentro de cada vista, subgrupos `Workspace` y `Global`, en ese orden.
 - Los nodos de skill abren su archivo (`SKILL.md` o `<id>.md`); los de `AGENTS.md` y los de MCP abren el archivo correspondiente.
 - En los nodos de skill, la descripción del frontmatter se muestra a la derecha; se trunca con `…` a 80 caracteres y se omite si falta o repite el nombre. El texto completo queda en el tooltip.
@@ -43,7 +43,7 @@ No lista agentes/subagentes, comandos, plugins ni otros recursos de OpenCode.
 - Botón `+` en `MCP SERVERS`: asistente para añadir servidores `local` o `remote`, con nombre, comando o URL y variables de entorno o headers opcionales.
 - Acciones de contexto en los servidores MCP: habilitar o deshabilitar (`disabled`) y eliminar con confirmación.
 - Los archivos de configuración MCP inválidos se muestran como nodos de error o aviso dentro de su scope, con el mensaje y acceso directo al archivo.
-- Vista `OPENCODE` arriba del todo del panel con `Abrir OpenCode` y `Reanudar última sesión`; el botón `Abrir OpenCode` también está en la barra del editor. Abrir reutiliza la terminal llamada `opencode` o crea una en el área del editor (`ViewColumn.Beside`) y ejecuta `opencode`.
+- Botones `Abrir OpenCode` y `Reanudar última sesión` en la barra del editor (arriba a la derecha, sin desplegable). Abrir reutiliza la terminal llamada `opencode` o crea una en el área del editor (`ViewColumn.Beside`) y ejecuta `opencode`; Reanudar abre una terminal nueva con `opencode --continue`.
 - `Ctrl+Alt+K` inserta `@ruta` del archivo o de la selección en la terminal activa `opencode`: `@ruta#linea` para una línea y `@ruta#inicio-fin` para un rango. No añade salto de línea.
 - `Ctrl+Escape` abre OpenCode (reutiliza la terminal) y `Ctrl+Shift+Escape` crea una terminal nueva.
 - `Reanudar última sesión` abre una terminal nueva `opencode` con `opencode --continue`.
@@ -55,7 +55,7 @@ No lista agentes/subagentes, comandos, plugins ni otros recursos de OpenCode.
 - Favoritos por skill, persistentes y ordenados antes que el resto.
 - Acciones de contexto en los nodos: revelar en el explorador, copiar ID, copiar ruta, y habilitar, deshabilitar o eliminar servidores MCP.
 - Diagnósticos en el panel de problemas: IDs duplicados, frontmatter sin cerrar, JSON inválido, `mcp.servers` inválido y `AGENTS.md` vacío.
-- Comando de refresco en la barra de título de las tres vistas.
+- Comando de refresco (`Refrescar skills`) solo en la barra de título de `SKILLS`.
 - Las vistas se actualizan al crear/eliminar/modificar archivos y al cambiar de workspace.
 - UI en español; código y nombres de archivos en inglés.
 - Los nombres de las pestañas y vistas van en mayúsculas, salvo indicación explícita de lo contrario.
@@ -116,8 +116,9 @@ No lista agentes/subagentes, comandos, plugins ni otros recursos de OpenCode.
 - El comando interno `opencodeVisualizer.openFile` abre los nodos; `opencodeVisualizer.refresh` refresca las tres vistas.
 - `engines.vscode` fijado en `^1.85.0` y `@types/vscode` en `1.85.0` para no depender de APIs nuevas.
 - Bundle con target `node18` y `vscode` como external.
-- Las vistas `SKILLS`, `AGENT STEERING` y `MCP SERVERS` comparten un único `SkillsModelStore`; si no hay datos muestran un mensaje en la vista. La vista `OPENCODE` no usa el modelo: solo contiene las acciones Abrir/Reanudar.
-- El título del contenedor en la Activity Bar es `OpenCode Settings`, no `OpenCode` a secas (podría confundirse con la extensión oficial `sst-dev.opencode`) ni `OpenCode Skills` (la extensión ya cubre más que skills).
+- Las vistas `SKILLS`, `AGENT STEERING` y `MCP SERVERS` comparten un único `SkillsModelStore`; si no hay datos muestran un mensaje en la vista.
+- VS Code no permite botones sueltos sobre las vistas del panel: toda vista es un desplegable con cabecera. Por eso Abrir/Reanudar viven en la barra del editor, único sitio arriba siempre visible sin desplegar; no hay vista `OPENCODE`.
+- El título del contenedor en la Activity Bar es `OPENCODE SETTINGS` (mayúsculas), no `OpenCode` a secas (podría confundirse con la extensión oficial `sst-dev.opencode`) ni `OpenCode Skills` (la extensión ya cubre más que skills).
 - El filtro y el criterio de orden viven en `SkillsModelStore` y aplican a las tres vistas; los favoritos se guardan en `globalState` con la clave `opencodeVisualizer.favorites` usando la ruta del archivo de la skill.
 - Los diagnósticos se publican con `vscode.languages.createDiagnosticCollection`: error para JSON inválido, warning para IDs duplicados o frontmatter inválido e info para `AGENTS.md` vacío.
 - No se declaran `activationEvents`: VS Code los genera automáticamente desde `contributes` (vistas y comandos).

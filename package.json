@@ -32,18 +32,13 @@
       "activitybar": [
         {
           "id": "opencodeVisualizer",
-          "title": "OpenCode Settings",
+          "title": "OPENCODE SETTINGS",
           "icon": "media/icon.svg"
         }
       ]
     },
     "views": {
       "opencodeVisualizer": [
-        {
-          "id": "opencodeVisualizer.opencode",
-          "name": "OPENCODE",
-          "icon": "media/icon.svg"
-        },
         {
           "id": "opencodeVisualizer.skills",
           "name": "SKILLS",
@@ -168,6 +163,10 @@
         {
           "command": "opencodeVisualizer.launchOpenCode",
           "group": "navigation"
+        },
+        {
+          "command": "opencodeVisualizer.resumeOpenCode",
+          "group": "navigation"
         }
       ],
       "view/item/context": [
@@ -229,22 +228,12 @@
           "group": "navigation"
         },
         {
-          "command": "opencodeVisualizer.refresh",
-          "when": "view == opencodeVisualizer.agents",
-          "group": "navigation"
-        },
-        {
           "command": "opencodeVisualizer.openMcpConfig",
           "when": "view == opencodeVisualizer.mcp",
           "group": "navigation"
         },
         {
           "command": "opencodeVisualizer.addMcpServer",
-          "when": "view == opencodeVisualizer.mcp",
-          "group": "navigation"
-        },
-        {
-          "command": "opencodeVisualizer.refresh",
           "when": "view == opencodeVisualizer.mcp",
           "group": "navigation"
         },

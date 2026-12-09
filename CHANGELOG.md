@@ -6,6 +6,13 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Cambiado
+
+- `Abrir OpenCode` y `Reanudar última sesión` se mueven a la barra del editor y desaparece la vista `OPENCODE`: VS Code no permite botones sueltos sobre las vistas del panel y así quedan siempre visibles arriba sin desplegable.
+- `Refrescar skills` solo aparece en la barra de título de `SKILLS`.
+- El contenedor de la Activity Bar pasa a llamarse "OPENCODE SETTINGS" (mayúsculas).
+- El icono de los nodos `AGENTS.md` y de su conteo en la barra de estado pasa de `file-text` a `book`: en Antigravity el primero se renderiza como hueco vacío.
+
 ## [0.2.1] - 2026-12-08
 
 ### Cambiado

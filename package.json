@@ -40,6 +40,11 @@
     "views": {
       "opencodeVisualizer": [
         {
+          "id": "opencodeVisualizer.opencode",
+          "name": "OPENCODE",
+          "icon": "media/icon.svg"
+        },
+        {
           "id": "opencodeVisualizer.skills",
           "name": "SKILLS",
           "icon": "media/icon.svg"
@@ -159,16 +164,6 @@
       }
     ],
     "menus": {
-      "editor/title": [
-        {
-          "command": "opencodeVisualizer.launchOpenCode",
-          "group": "navigation"
-        },
-        {
-          "command": "opencodeVisualizer.resumeOpenCode",
-          "group": "navigation"
-        }
-      ],
       "view/item/context": [
         {
           "command": "opencodeVisualizer.addFavorite",
@@ -212,6 +207,16 @@
         }
       ],
       "view/title": [
+        {
+          "command": "opencodeVisualizer.launchOpenCode",
+          "when": "view == opencodeVisualizer.opencode",
+          "group": "navigation"
+        },
+        {
+          "command": "opencodeVisualizer.resumeOpenCode",
+          "when": "view == opencodeVisualizer.opencode",
+          "group": "navigation"
+        },
         {
           "command": "opencodeVisualizer.createSkill",
           "when": "view == opencodeVisualizer.skills",

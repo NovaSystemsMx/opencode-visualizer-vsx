@@ -24,6 +24,7 @@ import { ProblemSeverity, SkillsModel } from './types';
 const SKILLS_VIEW_ID = 'opencodeVisualizer.skills';
 const AGENTS_VIEW_ID = 'opencodeVisualizer.agents';
 const MCP_VIEW_ID = 'opencodeVisualizer.mcp';
+const OPENCODE_VIEW_ID = 'opencodeVisualizer.opencode';
 const CONFIGURATION_KEY = 'opencodeVisualizer.includeCompatibilitySkills';
 const OPENCODE_TERMINAL_NAME = 'opencode';
 const OPENCODE_TERMINAL_COMMAND = 'opencode';
@@ -35,19 +36,27 @@ export function activate(context: vscode.ExtensionContext): void {
 
   const store = new SkillsModelStore(createModelLoader(log), log, context.globalState);
 
+  let opencodeView: vscode.TreeView<TreeNode> | undefined;
+  try {
+    opencodeView = vscode.window.createTreeView(OPENCODE_VIEW_ID, {
+      treeDataProvider: new SectionTreeDataProvider('opencode', store, context.extensionUri),
+    });
+  } catch (error) {
+    log.appendLine(`No se pudo registrar la vista OPENCODE: ${String(error)}`);
+  }
   const skillsView = vscode.window.createTreeView(SKILLS_VIEW_ID, {
-    treeDataProvider: new SectionTreeDataProvider('skills', store),
+    treeDataProvider: new SectionTreeDataProvider('skills', store, context.extensionUri),
     showCollapseAll: true,
   });
   const agentsView = vscode.window.createTreeView(AGENTS_VIEW_ID, {
-    treeDataProvider: new SectionTreeDataProvider('agents', store),
+    treeDataProvider: new SectionTreeDataProvider('agents', store, context.extensionUri),
     showCollapseAll: true,
   });
   const mcpView = vscode.window.createTreeView(MCP_VIEW_ID, {
-    treeDataProvider: new SectionTreeDataProvider('mcp', store),
+    treeDataProvider: new SectionTreeDataProvider('mcp', store, context.extensionUri),
     showCollapseAll: true,
   });
-  context.subscriptions.push(skillsView, agentsView, mcpView);
+  context.subscriptions.push(...(opencodeView ? [opencodeView] : []), skillsView, agentsView, mcpView);
 
   const statusBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
   statusBar.command = 'opencodeVisualizer.showMenu';

@@ -6,7 +6,8 @@ Nombre oficial del proyecto y del repositorio: `opencode-visualizer-vsx`.
 
 ## Características
 
-- Panel propio en la Activity Bar con tres vistas:
+- Panel propio en la Activity Bar con cuatro vistas:
+  - `OPENCODE`: cabecera con `Abrir OpenCode` y `Reanudar última sesión`, sin contenido desplegable.
   - `SKILLS`: dividida en `Workspace` y `Global`.
   - `AGENT STEERING`: dividida en `Workspace` y `Global`.
   - `MCP SERVERS`: dividida en `Workspace` y `Global`.
@@ -17,7 +18,7 @@ Nombre oficial del proyecto y del repositorio: `opencode-visualizer-vsx`.
 - Botón `Open MCP Config` para abrir el archivo de configuración y dar de alta servidores MCP.
 - Asistente `Añadir servidor MCP` para registrar servidores `local` o `remote` con comando o URL.
 - Acciones para habilitar, deshabilitar y eliminar servidores MCP desde el árbol.
-- Botones `Abrir OpenCode` y `Reanudar última sesión` en la barra del editor (arriba a la derecha, sin desplegable): Abrir reutiliza la terminal `opencode` o crea una en el área del editor y ejecuta `opencode`; Reanudar abre una terminal nueva con `opencode --continue`.
+- Iconos `Abrir OpenCode` y `Reanudar última sesión` en la cabecera de la vista `OPENCODE` (primera vista, sin contenido que desplegar): Abrir reutiliza la terminal `opencode` o crea una en el área del editor y ejecuta `opencode`; Reanudar abre una terminal nueva con `opencode --continue`.
 - `Ctrl+Alt+K` inserta `@ruta` del archivo o de la selección en la terminal activa de OpenCode.
 - `Ctrl+Escape` abre OpenCode y `Ctrl+Shift+Escape` abre una terminal nueva.
 - Botón de creación en `SKILLS` y `AGENT STEERING`: genera una skill o un `AGENTS.md` desde plantilla, en el workspace o global, con plantillas de steering para producto, tecnología y estructura.

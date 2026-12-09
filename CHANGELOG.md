@@ -6,6 +6,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Cambiado
+
+- `Abrir OpenCode` y `Reanudar última sesión` pasan de la barra del editor a la cabecera de la vista `OPENCODE` (nueva, sin contenido): VS Code no permite botones en la cabecera del contenedor ni fijar una vista expandida, pero así quedan siempre visibles sin desplegar nada.
+- Las filas `Workspace`/`Global` de las tres vistas pierden su icono y dejan solo la flecha del desplegable.
+- Los nodos `AGENTS.md` pasan a usar un icono SVG propio (monograma AG, `media/agents.svg`); el conteo de la barra de estado mantiene `book`.
+
 ## [0.2.2] - 2026-12-08
 
 ### Cambiado

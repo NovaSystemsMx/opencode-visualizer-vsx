@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { AgentsFile, McpConfigIssue, McpServer, SkillEntry, SkillsModel } from './types';
 
-export type SectionId = 'skills' | 'agents' | 'mcp';
+export type SectionId = 'skills' | 'agents' | 'mcp' | 'opencode';
 
 export type SortMode = 'name' | 'path' | 'modified';
 
@@ -220,10 +220,14 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
   constructor(
     private readonly section: SectionId,
     private readonly store: SkillsModelStore,
+    private readonly extensionUri: vscode.Uri,
   ) {}
 
   getChildren(element?: TreeNode): TreeNode[] {
     if (!element) {
+      if (this.section === 'opencode') {
+        return [];
+      }
       return [
         { kind: 'scope', section: this.section, id: 'workspace', label: 'Workspace' },
         { kind: 'scope', section: this.section, id: 'global', label: 'Global' },
@@ -293,7 +297,6 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
     item.id = `scope:${node.section}:${node.id}`;
     item.description = String(count);
     item.contextValue = 'opencodeScope';
-    item.iconPath = new vscode.ThemeIcon(node.id === 'workspace' ? 'folder' : 'globe');
 
     return item;
   }
@@ -391,7 +394,7 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
     item.id = `agents:${file.filePath}`;
     item.description = file.scope === 'global' ? 'global' : file.label;
     item.contextValue = 'opencodeAgents';
-    item.iconPath = new vscode.ThemeIcon('book');
+    item.iconPath = vscode.Uri.joinPath(this.extensionUri, 'media', 'agents.svg');
     item.tooltip = new vscode.MarkdownString(`\`${file.filePath}\``);
     item.command = {
       command: 'opencodeVisualizer.openFile',

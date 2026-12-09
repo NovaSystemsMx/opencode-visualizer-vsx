@@ -6,6 +6,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Cambiado
+
+- El contenedor de la Activity Bar pasa a llamarse "OpenCode Settings".
+- `Abrir OpenCode` y `Reanudar última sesión` salen de la barra de título de `SKILLS`, `AGENT STEERING` y `MCP SERVERS` y se concentran en la nueva vista superior `OPENCODE`.
+
 ## [0.2.0] - 2026-12-08
 
 ### Añadido

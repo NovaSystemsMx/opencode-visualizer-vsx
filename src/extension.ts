@@ -24,6 +24,7 @@ import { ProblemSeverity, SkillsModel } from './types';
 const SKILLS_VIEW_ID = 'opencodeVisualizer.skills';
 const AGENTS_VIEW_ID = 'opencodeVisualizer.agents';
 const MCP_VIEW_ID = 'opencodeVisualizer.mcp';
+const OPENCODE_VIEW_ID = 'opencodeVisualizer.opencode';
 const CONFIGURATION_KEY = 'opencodeVisualizer.includeCompatibilitySkills';
 const OPENCODE_TERMINAL_NAME = 'opencode';
 const OPENCODE_TERMINAL_COMMAND = 'opencode';
@@ -35,6 +36,9 @@ export function activate(context: vscode.ExtensionContext): void {
 
   const store = new SkillsModelStore(createModelLoader(log), log, context.globalState);
 
+  const opencodeView = vscode.window.createTreeView(OPENCODE_VIEW_ID, {
+    treeDataProvider: new SectionTreeDataProvider('opencode', store),
+  });
   const skillsView = vscode.window.createTreeView(SKILLS_VIEW_ID, {
     treeDataProvider: new SectionTreeDataProvider('skills', store),
     showCollapseAll: true,
@@ -47,7 +51,7 @@ export function activate(context: vscode.ExtensionContext): void {
     treeDataProvider: new SectionTreeDataProvider('mcp', store),
     showCollapseAll: true,
   });
-  context.subscriptions.push(skillsView, agentsView, mcpView);
+  context.subscriptions.push(opencodeView, skillsView, agentsView, mcpView);
 
   const statusBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
   statusBar.command = 'opencodeVisualizer.showMenu';

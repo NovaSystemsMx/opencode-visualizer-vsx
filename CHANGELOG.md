@@ -6,6 +6,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-08
+
 ### Cambiado
 
 - `Abrir OpenCode` y `Reanudar última sesión` pasan de la barra del editor a la cabecera de la vista `OPENCODE` (nueva, sin contenido): VS Code no permite botones en la cabecera del contenedor ni fijar una vista expandida, pero así quedan siempre visibles sin desplegar nada.

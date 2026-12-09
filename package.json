@@ -41,12 +41,12 @@
       "opencodeVisualizer": [
         {
           "id": "opencodeVisualizer.skills",
-          "name": "Skills",
+          "name": "SKILLS",
           "icon": "media/icon.svg"
         },
         {
           "id": "opencodeVisualizer.agents",
-          "name": "AGENTS.md",
+          "name": "AGENT STEERING",
           "icon": "media/icon.svg"
         }
       ]

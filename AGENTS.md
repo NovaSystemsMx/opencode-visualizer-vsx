@@ -31,13 +31,14 @@ No lista agentes/subagentes, comandos, plugins, MCP ni otros recursos de OpenCod
 
 ## UI
 
-- Dos vistas propias en la Activity Bar: `Skills` y `AGENTS.md`.
+- Dos vistas propias en la Activity Bar: `SKILLS` y `AGENT STEERING`.
 - Dentro de cada vista, subgrupos `Workspace` y `Global`, en ese orden.
 - Los nodos de skill abren su archivo (`SKILL.md` o `<id>.md`); los de `AGENTS.md` abren el archivo.
 - En los nodos de skill, la descripción del frontmatter se muestra a la derecha; se trunca con `…` a 80 caracteres y se omite si falta o repite el nombre. El texto completo queda en el tooltip.
 - Comando de refresco en la barra de título de ambas vistas.
 - Las vistas se actualizan al crear/eliminar/modificar archivos y al cambiar de workspace.
 - UI en español; código y nombres de archivos en inglés.
+- Los nombres de las pestañas y vistas van en mayúsculas, salvo indicación explícita de lo contrario.
 
 ## Compatibilidad VSIX
 
@@ -80,7 +81,7 @@ No lista agentes/subagentes, comandos, plugins, MCP ni otros recursos de OpenCod
 - El comando interno `opencodeVisualizer.openFile` abre los nodos; `opencodeVisualizer.refresh` refresca ambas vistas.
 - `engines.vscode` fijado en `^1.85.0` y `@types/vscode` en `1.85.0` para no depender de APIs nuevas.
 - Bundle con target `node18` y `vscode` como external.
-- Las vistas `Skills` y `AGENTS.md` comparten un único `SkillsModelStore`; si no hay datos muestran un mensaje en la vista.
+- Las vistas `SKILLS` y `AGENT STEERING` comparten un único `SkillsModelStore`; si no hay datos muestran un mensaje en la vista.
 - No se declaran `activationEvents`: VS Code los genera automáticamente desde `contributes` (vistas y comandos).
 - El manifiesto declara `icon: media/icon.png` (PNG 128x128).
 - Cada entrada de `contributes.views` declara `icon` (el esquema de VS Code lo exige junto a `id` y `name`).

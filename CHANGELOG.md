@@ -6,6 +6,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Cambiado
+
+- Pestañas de la extensión renombradas a `SKILLS` y `AGENT STEERING`.
+
 ## [0.1.0] - 2026-12-05
 
 ### Cambiado

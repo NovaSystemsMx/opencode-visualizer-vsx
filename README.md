@@ -7,8 +7,8 @@ Nombre oficial del proyecto y del repositorio: `opencode-visualizer-vsx`.
 ## Características
 
 - Panel propio en la Activity Bar con dos vistas:
-  - `Skills`: dividida en `Workspace` y `Global`.
-  - `AGENTS.md`: dividida en `Workspace` y `Global`.
+  - `SKILLS`: dividida en `Workspace` y `Global`.
+  - `AGENT STEERING`: dividida en `Workspace` y `Global`.
 - Skills globales de `~/.config/opencode/skills` y rutas de compatibilidad.
 - Skills locales de `.opencode/skills` del workspace y sus directorios superiores.
 - Archivos `AGENTS.md` globales y de proyecto que existan y no estén vacíos.

@@ -6,6 +6,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-12-08
+
 ### Cambiado
 
 - El icono de los servidores MCP pasa del codicon `server` al `database` (cilindro de discos), igual que en la barra de estado.

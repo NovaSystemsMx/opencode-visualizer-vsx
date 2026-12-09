@@ -2,7 +2,7 @@
   "name": "opencode-visualizer-vsx",
   "displayName": "OpenCode Visualizer",
   "description": "Lista las skills globales y locales de OpenCode y los archivos AGENTS.md.",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "publisher": "NovaSystemsMx",
   "license": "MIT",
   "repository": {

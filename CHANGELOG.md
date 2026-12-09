@@ -6,6 +6,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-08
+
 ### Cambiado
 
 - `Abrir OpenCode` y `Reanudar última sesión` se mueven a la barra del editor y desaparece la vista `OPENCODE`: VS Code no permite botones sueltos sobre las vistas del panel y así quedan siempre visibles arriba sin desplegable.

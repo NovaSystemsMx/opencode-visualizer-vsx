@@ -6,6 +6,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-08
+
 ### Cambiado
 
 - Los subgrupos `Workspace`/`Global` sin elementos no se muestran en ninguna vista (antes se veía la fila vacía con `0`).

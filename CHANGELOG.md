@@ -6,6 +6,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-08
+
 ### Añadido
 
 - Vista `MCP SERVERS` con los servidores de `mcp.servers` en `opencode.json(c)` del workspace y global, con soporte de JSONC y estado `disabled`.

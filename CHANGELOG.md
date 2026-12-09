@@ -6,6 +6,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Cambiado
+
+- Los botones de la webview `OPENCODE` usan variables de tema neutras (`input.background`) en vez de las de botón secundario (amarillo en Antigravity).
+- El icono de los servidores MCP pasa del SVG de base de datos al codicon `server`, igual que en la barra de estado.
+
 ## [0.2.4] - 2026-12-08
 
 ### Cambiado

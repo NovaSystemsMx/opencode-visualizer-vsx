@@ -359,7 +359,7 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
     item.id = `mcp:${server.scope}:${server.name}`;
     item.description = server.disabled ? `${server.type} (disabled)` : server.type;
     item.contextValue = server.disabled ? 'opencodeMcpServerDisabled' : 'opencodeMcpServer';
-    item.iconPath = vscode.Uri.joinPath(this.extensionUri, 'media', 'mcp.svg');
+    item.iconPath = new vscode.ThemeIcon('server');
     item.tooltip = this.createMcpTooltip(server);
     item.command = {
       command: 'opencodeVisualizer.openFile',

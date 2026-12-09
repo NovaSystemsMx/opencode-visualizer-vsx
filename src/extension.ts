@@ -101,7 +101,7 @@ export function activate(context: vscode.ExtensionContext): void {
       store.current;
     const totalSkills = localSkills.length + globalSkills.length;
 
-    statusBar.text = `$(symbol-method) ${totalSkills}  $(file) ${agentsFiles.length}  $(server-environment) ${mcpServers.length}`;
+    statusBar.text = `$(symbol-method) ${totalSkills}  $(file) ${agentsFiles.length}  $(server) ${mcpServers.length}`;
 
     const tooltip = new vscode.MarkdownString();
     tooltip.appendMarkdown('**OpenCode Visualizer**\n\n');
@@ -881,8 +881,8 @@ class OpenCodeActionsWebviewProvider implements vscode.WebviewViewProvider {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}';">
 <style>
   body { font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); color: var(--vscode-foreground); margin: 0; padding: 12px; }
-  button.action { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 10px 12px; margin-bottom: 10px; border: 1px solid var(--vscode-button-border, transparent); border-radius: 8px; background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); font: inherit; cursor: pointer; }
-  button.action:hover { background: var(--vscode-button-secondaryHoverBackground); }
+  button.action { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid var(--vscode-input-border, transparent); border-radius: 8px; background: var(--vscode-input-background); color: var(--vscode-foreground); font: inherit; font-weight: 500; cursor: pointer; }
+  button.action:hover { background: var(--vscode-list-hoverBackground); }
   button.action:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 2px; }
   button.action svg { flex: none; }
 </style>

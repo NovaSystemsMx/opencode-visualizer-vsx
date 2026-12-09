@@ -10,8 +10,9 @@ Extensión para VS Code y sus forks (cualquier editor que acepte el formato VSIX
 
 - Skills globales y locales de OpenCode.
 - Archivos `AGENTS.md` (global y de proyecto) cuando existan y tengan contenido.
+- Servidores MCP declarados en la configuración de OpenCode.
 
-No lista agentes/subagentes, comandos, plugins, MCP ni otros recursos de OpenCode.
+No lista agentes/subagentes, comandos, plugins ni otros recursos de OpenCode.
 
 ## Alcance funcional
 
@@ -21,21 +22,40 @@ No lista agentes/subagentes, comandos, plugins, MCP ni otros recursos de OpenCod
 - El ID se deriva de la ruta (case-sensitive). `name` y `description` del frontmatter son solo presentación.
 - Ante IDs duplicados, respetar la precedencia de OpenCode: la fuente registrada después gana.
 - Mostrar `AGENTS.md` global (`~/.config/opencode/AGENTS.md`) y de proyecto (desde el workspace hacia arriba) **solo si existe y tiene contenido**.
+- Servidores MCP: leer `mcp.servers` de `~/.config/opencode/opencode.json(c)`, del `opencode.json(c)` del workspace y de `.opencode/opencode.json(c)`.
+- Soportar JSONC (comentarios y comas finales) y mostrar servidores `local` y `remote`, incluido `disabled`.
 - Solo lectura: nunca ejecutar skills ni sus scripts.
 
 ## Fuera de alcance (MVP)
 
-- Agentes/subagentes, comandos, plugins, MCP y el fallback a `CLAUDE.md`.
+- Agentes/subagentes, comandos, plugins y el fallback a `CLAUDE.md`.
 - Editar skills o `AGENTS.md` desde la extensión.
 - Telemetría y llamadas de red.
 
 ## UI
 
-- Dos vistas propias en la Activity Bar: `SKILLS` y `AGENT STEERING`.
+- Tres vistas propias en la Activity Bar: `SKILLS`, `AGENT STEERING` y `MCP SERVERS`.
 - Dentro de cada vista, subgrupos `Workspace` y `Global`, en ese orden.
-- Los nodos de skill abren su archivo (`SKILL.md` o `<id>.md`); los de `AGENTS.md` abren el archivo.
+- Los nodos de skill abren su archivo (`SKILL.md` o `<id>.md`); los de `AGENTS.md` y los de MCP abren el archivo correspondiente.
 - En los nodos de skill, la descripción del frontmatter se muestra a la derecha; se trunca con `…` a 80 caracteres y se omite si falta o repite el nombre. El texto completo queda en el tooltip.
-- Comando de refresco en la barra de título de ambas vistas.
+- La vista `MCP SERVERS` muestra el tipo (`local`/`remote`) a la derecha y el comando o URL en el tooltip.
+- Botón `Open MCP Config` en la barra de `MCP SERVERS`: abre el archivo de configuración existente de mayor precedencia y lo crea con `mcp.servers` vacío si no existe.
+- Botón `+` en `MCP SERVERS`: asistente para añadir servidores `local` o `remote`, con nombre, comando o URL y variables de entorno o headers opcionales.
+- Acciones de contexto en los servidores MCP: habilitar o deshabilitar (`disabled`) y eliminar con confirmación.
+- Los archivos de configuración MCP inválidos se muestran como nodos de error o aviso dentro de su scope, con el mensaje y acceso directo al archivo.
+- Botón `Abrir OpenCode` en la barra de las tres vistas y en la del editor: reutiliza la terminal llamada `opencode` o crea una en el área del editor (`ViewColumn.Beside`) y ejecuta `opencode`.
+- `Ctrl+Alt+K` inserta `@ruta` del archivo o de la selección en la terminal activa `opencode`: `@ruta#linea` para una línea y `@ruta#inicio-fin` para un rango. No añade salto de línea.
+- `Ctrl+Escape` abre OpenCode (reutiliza la terminal) y `Ctrl+Shift+Escape` crea una terminal nueva.
+- `Reanudar última sesión` abre una terminal nueva `opencode` con `opencode --continue`.
+- Botón `+` en `SKILLS`: crea `.opencode/skills/<id>/SKILL.md` o `~/.config/opencode/skills/<id>/SKILL.md` desde plantilla, pidiendo id, nombre y descripción.
+- Botón `+` en `AGENT STEERING`: crea `AGENTS.md` en la raíz del workspace o en `~/.config/opencode/` con la plantilla elegida: `Base`, `Producto`, `Tecnología`, `Estructura` o `Completa`.
+- Barra de estado con los conteos de skills, `AGENTS.md` y MCP; al pulsarla se abre un menú rápido con las acciones principales.
+- El tooltip de la barra de estado muestra el modelo (`model`) y el agente (`default_agent`) por defecto, y el menú rápido permite consultarlos.
+- Filtro y orden (nombre, ruta o fecha) compartidos por las tres vistas.
+- Favoritos por skill, persistentes y ordenados antes que el resto.
+- Acciones de contexto en los nodos: revelar en el explorador, copiar ID, copiar ruta, y habilitar, deshabilitar o eliminar servidores MCP.
+- Diagnósticos en el panel de problemas: IDs duplicados, frontmatter sin cerrar, JSON inválido, `mcp.servers` inválido y `AGENTS.md` vacío.
+- Comando de refresco en la barra de título de las tres vistas.
 - Las vistas se actualizan al crear/eliminar/modificar archivos y al cambiar de workspace.
 - UI en español; código y nombres de archivos en inglés.
 - Los nombres de las pestañas y vistas van en mayúsculas, salvo indicación explícita de lo contrario.
@@ -64,6 +84,7 @@ No lista agentes/subagentes, comandos, plugins, MCP ni otros recursos de OpenCod
 - `src/extension.ts`: activación, comandos, watchers y refresco.
 - `src/discovery.ts`: rutas, escaneo, precedencia y descubrimiento de `AGENTS.md`.
 - `src/tree.ts`: almacén del modelo, TreeDataProvider por vista y nodos.
+- `src/mcp.ts`: rutas de configuración, parser JSONC y descubrimiento de servidores MCP.
 - `src/frontmatter.ts`: parser mínimo del frontmatter, con soporte para valores inline, mapas anidados y block scalars (`>`/`|`).
 - `src/types.ts`: tipos compartidos.
 - `media/icon.svg`: icono monocromo de la Activity Bar.
@@ -71,17 +92,33 @@ No lista agentes/subagentes, comandos, plugins, MCP ni otros recursos de OpenCod
 - `media/icon.png`: icono 128x128 declarado en el manifiesto.
 - `dist/extension.js`: bundle generado; no editar a mano.
 - `CHANGELOG.md`: historial de cambios del proyecto.
+- `docs/TODO.md`: backlog de mejoras pendientes.
 - `scripts/release.js`: versiona `[Unreleased]` y actualiza los archivos de versión al empaquetar.
 
 ## Decisiones
 
 - Identificador de la extensión: `NovaSystemsMx.opencode-visualizer-vsx`.
+- Los servidores MCP se leen solo de `mcp.servers` (formato V2); no se soporta la forma antigua con nombres directos bajo `mcp`.
+- Si hay varios archivos de configuración, el de `.opencode` prevalece sobre el directo y `opencode.jsonc` sobre `opencode.json`; los servidores globales y de workspace se muestran por separado.
+- `Open MCP Config` ofrece elegir workspace o global cuando hay workspace abierto y abre el archivo existente de mayor precedencia (`.opencode/opencode.jsonc`, `.opencode/opencode.json`, `opencode.jsonc` u `opencode.json`); si no existe ninguno, lo crea con `$schema` y `mcp.servers` vacío en la raíz del workspace o en `~/.config/opencode`.
+- El asistente de MCP escribe en ese mismo archivo y conserva comentarios y comas finales insertando en `mcp.servers`; si esa estructura no existe, reescribe el JSON y avisa de la pérdida de comentarios. No sobrescribe servidores con el mismo nombre.
+- El CLI de OpenCode solo expone `list`, `add`, `auth` y `logout`; habilitar, deshabilitar y eliminar servidores se hace editando `mcp.servers` con el mismo parser que conserva JSONC, y no se reescribe el archivo si la entrada no se localiza.
+- Los problemas de configuración MCP se guardan en `mcpIssues` y se muestran tanto en el árbol (antes que los servidores y contando para el scope) como en el panel Problemas.
+- `model` y `default_agent` se leen en el mismo recorrido de configuración que los servidores MCP, así que la última configuración aplicable gana; se muestran tal cual, sin resolver variables `{env:...}`.
+- Las variables de entorno del asistente se escriben como `CLAVE=valor` y los headers como `Clave: valor`, separados por comas.
+- La terminal de OpenCode replica a `sst-dev.opencode`: `ViewColumn.Beside`, reutiliza la terminal llamada `opencode` y define `OPENCODE_CALLER=vscode`.
+- `Reanudar última sesión` usa `opencode --continue`, verificado en el CLI, y crea una terminal nueva para no escribir dentro de la TUI existente; mantiene el nombre `opencode` para que funcionen los atajos de inserción.
+- La creación de skills escribe siempre en la forma de directorio `<id>/SKILL.md`, dentro de `.opencode/skills` del workspace o `~/.config/opencode/skills`.
+- Las plantillas de steering (`Producto`, `Tecnología`, `Estructura` y `Completa`) se escriben como secciones de `AGENTS.md`; no se crean archivos `.kiro/steering` para mantener el alcance en lo que lee OpenCode.
+- Si la skill o el `AGENTS.md` ya existen, no se sobrescriben: se muestra un aviso y se abre el archivo existente.
 - Ajuste `opencodeVisualizer.includeCompatibilitySkills` (por defecto `true`).
 - Los `AGENTS.md` de proyecto se buscan del workspace hacia arriba y se corta en el home; fuera del home solo se revisa el workspace.
-- El comando interno `opencodeVisualizer.openFile` abre los nodos; `opencodeVisualizer.refresh` refresca ambas vistas.
+- El comando interno `opencodeVisualizer.openFile` abre los nodos; `opencodeVisualizer.refresh` refresca las tres vistas.
 - `engines.vscode` fijado en `^1.85.0` y `@types/vscode` en `1.85.0` para no depender de APIs nuevas.
 - Bundle con target `node18` y `vscode` como external.
-- Las vistas `SKILLS` y `AGENT STEERING` comparten un único `SkillsModelStore`; si no hay datos muestran un mensaje en la vista.
+- Las vistas `SKILLS`, `AGENT STEERING` y `MCP SERVERS` comparten un único `SkillsModelStore`; si no hay datos muestran un mensaje en la vista.
+- El filtro y el criterio de orden viven en `SkillsModelStore` y aplican a las tres vistas; los favoritos se guardan en `globalState` con la clave `opencodeVisualizer.favorites` usando la ruta del archivo de la skill.
+- Los diagnósticos se publican con `vscode.languages.createDiagnosticCollection`: error para JSON inválido, warning para IDs duplicados o frontmatter inválido e info para `AGENTS.md` vacío.
 - No se declaran `activationEvents`: VS Code los genera automáticamente desde `contributes` (vistas y comandos).
 - El manifiesto declara `icon: media/icon.png` (PNG 128x128).
 - Cada entrada de `contributes.views` declara `icon` (el esquema de VS Code lo exige junto a `id` y `name`).
@@ -97,6 +134,10 @@ No lista agentes/subagentes, comandos, plugins, MCP ni otros recursos de OpenCod
 
 ## Flujo de trabajo
 
+- No crear repositorios ni hacer `commit`, `push`, `tag`, release o empaquetado de versión sin que el usuario lo pida explícitamente. Un cambio solicitado se implementa, se verifica y se deja en el working tree.
+- No asumir que un cambio implica confirmarlo: si solo se pide modificar algo, no se commitea.
+- Cuando se pida empaquetar o versionar, ejecutar el flujo completo (bump, CHANGELOG, build, VSIX, tag y release) salvo indicación contraria.
 - Actualizar `AGENTS.md` cuando se tomen decisiones nuevas (rutas, alcance, UI, dependencias).
 - Mantener `CHANGELOG.md` con formato Keep a Changelog: todo cambio significativo se registra bajo `[Unreleased]`; al empaquetar una versión, se mueve a la versión correspondiente con su fecha.
 - Antes de cerrar un cambio: typecheck, build y prueba manual de la vista.
+- El backlog vive en `docs/TODO.md`: marcarlo al completar y registrar el cambio en `[Unreleased]`.

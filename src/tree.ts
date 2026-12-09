@@ -1,7 +1,9 @@
 import * as vscode from 'vscode';
-import { AgentsFile, SkillEntry, SkillsModel } from './types';
+import { AgentsFile, McpConfigIssue, McpServer, SkillEntry, SkillsModel } from './types';
 
-export type SectionId = 'skills' | 'agents';
+export type SectionId = 'skills' | 'agents' | 'mcp';
+
+export type SortMode = 'name' | 'path' | 'modified';
 
 type ScopeId = 'workspace' | 'global';
 
@@ -22,15 +24,29 @@ interface AgentsNode {
   file: AgentsFile;
 }
 
-export type TreeNode = ScopeNode | SkillNode | AgentsNode;
+interface McpNode {
+  kind: 'mcp';
+  server: McpServer;
+}
+
+interface McpIssueNode {
+  kind: 'mcpIssue';
+  issue: McpConfigIssue;
+}
+
+export type TreeNode = ScopeNode | SkillNode | AgentsNode | McpNode | McpIssueNode;
 
 const EMPTY_MODEL: SkillsModel = {
   globalSkills: [],
   localSkills: [],
   agentsFiles: [],
+  mcpServers: [],
+  mcpIssues: [],
+  problems: [],
 };
 
 const MAX_SKILL_DESCRIPTION_LENGTH = 80;
+const FAVORITES_KEY = 'opencodeVisualizer.favorites';
 
 function getSkillDescription(skill: SkillEntry): string | undefined {
   if (!skill.description) {
@@ -57,14 +73,103 @@ export class SkillsModelStore {
 
   private model: SkillsModel = EMPTY_MODEL;
   private refreshing = false;
+  private filterText = '';
+  private sortMode: SortMode = 'name';
+  private readonly favorites: Set<string>;
+  private readonly state?: vscode.Memento;
 
   constructor(
     private readonly loadModel: () => Promise<SkillsModel>,
     private readonly log: vscode.OutputChannel,
-  ) {}
+    state?: vscode.Memento,
+  ) {
+    this.state = state;
+    this.favorites = new Set(state?.get<string[]>(FAVORITES_KEY, []) ?? []);
+  }
 
   get current(): SkillsModel {
     return this.model;
+  }
+
+  get filter(): string {
+    return this.filterText;
+  }
+
+  get sort(): SortMode {
+    return this.sortMode;
+  }
+
+  setFilter(value: string): void {
+    const next = value.trim();
+    if (next === this.filterText) {
+      return;
+    }
+    this.filterText = next;
+    this.changeEmitter.fire();
+  }
+
+  setSortMode(mode: SortMode): void {
+    if (mode === this.sortMode) {
+      return;
+    }
+    this.sortMode = mode;
+    this.changeEmitter.fire();
+  }
+
+  toggleFavorite(skill: SkillEntry): void {
+    if (this.favorites.has(skill.filePath)) {
+      this.favorites.delete(skill.filePath);
+    } else {
+      this.favorites.add(skill.filePath);
+    }
+    void this.state?.update(FAVORITES_KEY, [...this.favorites]);
+    this.changeEmitter.fire();
+  }
+
+  isFavorite(skill: SkillEntry): boolean {
+    return this.favorites.has(skill.filePath);
+  }
+
+  getSkills(scope: 'local' | 'global'): SkillEntry[] {
+    const source = scope === 'local' ? this.model.localSkills : this.model.globalSkills;
+    const skills = source.filter((skill) =>
+      this.matches(skill.id, skill.name, skill.description, skill.relativePath, skill.source.label),
+    );
+
+    skills.sort((left, right) => this.compareSkills(left, right));
+    return skills.map((skill) => ({ ...skill, favorite: this.favorites.has(skill.filePath) }));
+  }
+
+  getAgents(scope: 'global' | 'project'): AgentsFile[] {
+    return this.model.agentsFiles
+      .filter(
+        (file) =>
+          (scope === 'global' ? file.scope === 'global' : file.scope === 'project') &&
+          this.matches(file.label, file.filePath),
+      )
+      .sort((left, right) => left.label.localeCompare(right.label));
+  }
+
+  getMcp(scope: 'global' | 'workspace'): McpServer[] {
+    return this.model.mcpServers
+      .filter(
+        (server) =>
+          server.scope === scope &&
+          this.matches(server.name, server.detail, server.type, server.configLabel),
+      )
+      .sort((left, right) => left.name.localeCompare(right.name));
+  }
+
+  getMcpIssues(scope: 'global' | 'workspace'): McpConfigIssue[] {
+    return this.model.mcpIssues
+      .filter(
+        (issue) =>
+          issue.scope === scope && this.matches(issue.fileName, issue.message, issue.filePath),
+      )
+      .sort(
+        (left, right) =>
+          left.fileName.localeCompare(right.fileName) || left.message.localeCompare(right.message),
+      );
   }
 
   async refresh(): Promise<void> {
@@ -81,6 +186,30 @@ export class SkillsModelStore {
       this.refreshing = false;
       this.changeEmitter.fire();
     }
+  }
+
+  private matches(...values: Array<string | undefined>): boolean {
+    if (this.filterText.length === 0) {
+      return true;
+    }
+    const needle = this.filterText.toLowerCase();
+    return values.some((value) => value !== undefined && value.toLowerCase().includes(needle));
+  }
+
+  private compareSkills(left: SkillEntry, right: SkillEntry): number {
+    const favoriteDelta =
+      (this.favorites.has(left.filePath) ? 0 : 1) - (this.favorites.has(right.filePath) ? 0 : 1);
+    if (favoriteDelta !== 0) {
+      return favoriteDelta;
+    }
+
+    if (this.sortMode === 'path') {
+      return left.relativePath.localeCompare(right.relativePath);
+    }
+    if (this.sortMode === 'modified') {
+      return (right.mtimeMs ?? 0) - (left.mtimeMs ?? 0);
+    }
+    return (left.name || left.id).localeCompare(right.name || right.id);
   }
 }
 
@@ -106,14 +235,23 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
     }
 
     if (this.section === 'skills') {
-      const skills = element.id === 'workspace' ? this.store.current.localSkills : this.store.current.globalSkills;
-      return skills.map((skill) => ({ kind: 'skill', skill }));
+      const scope = element.id === 'workspace' ? 'local' : 'global';
+      return this.store.getSkills(scope).map((skill) => ({ kind: 'skill', skill }));
     }
 
-    const files = this.store.current.agentsFiles.filter((file) =>
-      element.id === 'global' ? file.scope === 'global' : file.scope === 'project',
-    );
-    return files.map((file) => ({ kind: 'agents', file }));
+    if (this.section === 'mcp') {
+      const scope = element.id === 'workspace' ? 'workspace' : 'global';
+      const issues = this.store
+        .getMcpIssues(scope)
+        .map((issue): TreeNode => ({ kind: 'mcpIssue', issue }));
+      const servers = this.store
+        .getMcp(scope)
+        .map((server): TreeNode => ({ kind: 'mcp', server }));
+      return [...issues, ...servers];
+    }
+
+    const scope = element.id === 'global' ? 'global' : 'project';
+    return this.store.getAgents(scope).map((file) => ({ kind: 'agents', file }));
   }
 
   getTreeItem(element: TreeNode): vscode.TreeItem {
@@ -123,16 +261,26 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
     if (element.kind === 'skill') {
       return this.createSkillItem(element.skill);
     }
+    if (element.kind === 'mcp') {
+      return this.createMcpItem(element.server);
+    }
+    if (element.kind === 'mcpIssue') {
+      return this.createMcpIssueItem(element.issue);
+    }
     return this.createAgentsItem(element.file);
   }
 
   private countFor(scope: ScopeId): number {
     if (this.section === 'skills') {
-      return scope === 'workspace' ? this.store.current.localSkills.length : this.store.current.globalSkills.length;
+      return this.store.getSkills(scope === 'workspace' ? 'local' : 'global').length;
     }
-    return this.store.current.agentsFiles.filter((file) =>
-      scope === 'global' ? file.scope === 'global' : file.scope === 'project',
-    ).length;
+    if (this.section === 'mcp') {
+      return (
+        this.store.getMcp(scope === 'workspace' ? 'workspace' : 'global').length +
+        this.store.getMcpIssues(scope === 'workspace' ? 'workspace' : 'global').length
+      );
+    }
+    return this.store.getAgents(scope === 'global' ? 'global' : 'project').length;
   }
 
   private createScopeItem(node: ScopeNode): vscode.TreeItem {
@@ -155,8 +303,8 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
 
     item.id = `skill:${skill.scope}:${skill.id}:${skill.filePath}`;
     item.description = getSkillDescription(skill);
-    item.contextValue = 'opencodeSkill';
-    item.iconPath = new vscode.ThemeIcon('symbol-method');
+    item.contextValue = skill.favorite ? 'opencodeSkillFavorite' : 'opencodeSkill';
+    item.iconPath = new vscode.ThemeIcon(skill.favorite ? 'star-full' : 'symbol-method');
     item.tooltip = this.createSkillTooltip(skill);
     item.command = {
       command: 'opencodeVisualizer.openFile',
@@ -177,9 +325,62 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
     if (skill.description) {
       tooltip.appendMarkdown(`\n\n${skill.description}`);
     }
+    if (skill.favorite) {
+      tooltip.appendMarkdown('\n\nFavorito');
+    }
 
     tooltip.appendMarkdown(`\n\nOrigen: \`${skill.source.label}\``);
     tooltip.appendMarkdown(`\n\nArchivo: \`${skill.filePath}\``);
+
+    return tooltip;
+  }
+
+  private createMcpIssueItem(issue: McpConfigIssue): vscode.TreeItem {
+    const item = new vscode.TreeItem(issue.fileName, vscode.TreeItemCollapsibleState.None);
+
+    item.id = `mcpIssue:${issue.scope}:${issue.filePath}:${issue.message}`;
+    item.description = issue.message;
+    item.contextValue = 'opencodeMcpIssue';
+    item.iconPath = new vscode.ThemeIcon(issue.severity === 'error' ? 'error' : 'warning');
+    item.tooltip = `${issue.filePath}\n${issue.message}`;
+    item.command = {
+      command: 'opencodeVisualizer.openFile',
+      title: 'Abrir configuración MCP',
+      arguments: [vscode.Uri.file(issue.filePath)],
+    };
+
+    return item;
+  }
+
+  private createMcpItem(server: McpServer): vscode.TreeItem {
+    const item = new vscode.TreeItem(server.name, vscode.TreeItemCollapsibleState.None);
+
+    item.id = `mcp:${server.scope}:${server.name}`;
+    item.description = server.disabled ? `${server.type} (disabled)` : server.type;
+    item.contextValue = server.disabled ? 'opencodeMcpServerDisabled' : 'opencodeMcpServer';
+    item.iconPath = new vscode.ThemeIcon('server-environment');
+    item.tooltip = this.createMcpTooltip(server);
+    item.command = {
+      command: 'opencodeVisualizer.openFile',
+      title: 'Open MCP Config',
+      arguments: [vscode.Uri.file(server.filePath)],
+    };
+
+    return item;
+  }
+
+  private createMcpTooltip(server: McpServer): vscode.MarkdownString {
+    const tooltip = new vscode.MarkdownString();
+    tooltip.appendMarkdown(`**${server.name}** (${server.type})`);
+
+    if (server.detail) {
+      tooltip.appendCodeblock(server.detail, 'text');
+    }
+    if (server.disabled) {
+      tooltip.appendMarkdown(`\n\nEstado: deshabilitado (\`disabled: true\`)`);
+    }
+
+    tooltip.appendMarkdown(`\n\nConfiguración: \`${server.configLabel}\``);
 
     return tooltip;
   }

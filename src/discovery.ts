@@ -2,7 +2,7 @@ import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { parseFrontmatter } from './frontmatter';
-import { AgentsFile, SkillEntry, SkillSource, SkillSourceKind, SkillsModel } from './types';
+import { AgentsFile, Problem, SkillEntry, SkillSource, SkillSourceKind, SkillsModel } from './types';
 
 const MAX_SKILL_DEPTH = 6;
 const MAX_ANCESTOR_DEPTH = 40;
@@ -104,18 +104,51 @@ export function getLocalSkillSources(
   return sources;
 }
 
+function validateFrontmatter(raw: string, filePath: string, problems: Problem[]): void {
+  const lines = raw.replace(/^\uFEFF/, '').split(/\r?\n/);
+  if (lines[0]?.trim() !== '---') {
+    return;
+  }
+
+  const closed = lines.slice(1).some((line) => line.trim() === '---');
+  if (!closed) {
+    problems.push({
+      filePath,
+      severity: 'warning',
+      message: 'El frontmatter de la skill no está cerrado con ---.',
+    });
+  }
+}
+
 async function readSkillFile(
   filePath: string,
   source: SkillSource,
   id: string,
   log: Log,
+  problems: Problem[],
 ): Promise<SkillEntry | undefined> {
   try {
-    const raw = await fs.readFile(filePath, 'utf8');
+    const [raw, stat] = await Promise.all([fs.readFile(filePath, 'utf8'), fs.stat(filePath)]);
     const frontmatter = parseFrontmatter(raw);
+    validateFrontmatter(raw, filePath, problems);
 
     const nameValue = frontmatter.name;
     const descriptionValue = frontmatter.description;
+
+    if (nameValue !== undefined && typeof nameValue !== 'string') {
+      problems.push({
+        filePath,
+        severity: 'warning',
+        message: 'El campo name del frontmatter no tiene un valor de texto válido.',
+      });
+    }
+    if (descriptionValue !== undefined && typeof descriptionValue !== 'string') {
+      problems.push({
+        filePath,
+        severity: 'warning',
+        message: 'El campo description del frontmatter no tiene un valor de texto válido.',
+      });
+    }
 
     const name = typeof nameValue === 'string' && nameValue.trim().length > 0 ? nameValue.trim() : id;
     const description =
@@ -132,6 +165,7 @@ async function readSkillFile(
       scope: source.scope,
       source,
       relativePath: path.relative(source.dir, filePath),
+      mtimeMs: stat.mtimeMs,
     };
   } catch (error) {
     log(`No se pudo leer ${filePath}: ${String(error)}`);
@@ -145,6 +179,7 @@ async function scanDirectory(
   depth: number,
   entries: SkillEntry[],
   log: Log,
+  problems: Problem[],
 ): Promise<void> {
   if (depth > MAX_SKILL_DEPTH) {
     return;
@@ -160,7 +195,7 @@ async function scanDirectory(
   const skillFile = children.find((child) => child.isFile() && child.name === 'SKILL.md');
   if (skillFile) {
     const filePath = path.join(directory, skillFile.name);
-    const skill = await readSkillFile(filePath, source, path.basename(directory), log);
+    const skill = await readSkillFile(filePath, source, path.basename(directory), log, problems);
     if (skill) {
       entries.push(skill);
     }
@@ -174,11 +209,11 @@ async function scanDirectory(
     if (child.name.startsWith('.') || SKIPPED_DIRECTORIES.has(child.name)) {
       continue;
     }
-    await scanDirectory(path.join(directory, child.name), source, depth + 1, entries, log);
+    await scanDirectory(path.join(directory, child.name), source, depth + 1, entries, log, problems);
   }
 }
 
-export async function scanSource(source: SkillSource, log: Log): Promise<SkillEntry[]> {
+export async function scanSource(source: SkillSource, log: Log, problems: Problem[]): Promise<SkillEntry[]> {
   let children;
   try {
     children = await fs.readdir(source.dir, { withFileTypes: true });
@@ -201,7 +236,7 @@ export async function scanSource(source: SkillSource, log: Log): Promise<SkillEn
 
     if (child.isFile() && child.name.toLowerCase().endsWith('.md')) {
       const id = path.basename(child.name, path.extname(child.name));
-      const skill = await readSkillFile(fullPath, source, id, log);
+      const skill = await readSkillFile(fullPath, source, id, log, problems);
       if (skill) {
         entries.push(skill);
       }
@@ -209,19 +244,27 @@ export async function scanSource(source: SkillSource, log: Log): Promise<SkillEn
     }
 
     if (child.isDirectory()) {
-      await scanDirectory(fullPath, source, 1, entries, log);
+      await scanDirectory(fullPath, source, 1, entries, log, problems);
     }
   }
 
   return entries;
 }
 
-async function scanSources(sources: SkillSource[], log: Log): Promise<SkillEntry[]> {
+async function scanSources(sources: SkillSource[], log: Log, problems: Problem[]): Promise<SkillEntry[]> {
   const byId = new Map<string, SkillEntry>();
 
   for (const source of sources) {
-    const entries = await scanSource(source, log);
+    const entries = await scanSource(source, log, problems);
     for (const entry of entries) {
+      const previous = byId.get(entry.id);
+      if (previous && previous.filePath !== entry.filePath) {
+        problems.push({
+          filePath: previous.filePath,
+          severity: 'warning',
+          message: `ID de skill duplicado: "${entry.id}" también se define en ${entry.filePath}. Prevalece la definición de la última fuente.`,
+        });
+      }
       byId.set(entry.id, entry);
     }
   }
@@ -229,16 +272,22 @@ async function scanSources(sources: SkillSource[], log: Log): Promise<SkillEntry
   return [...byId.values()].sort((left, right) => left.id.localeCompare(right.id));
 }
 
-async function hasContent(filePath: string): Promise<boolean> {
+interface ExistingFile {
+  exists: boolean;
+  hasContent: boolean;
+  mtimeMs?: number;
+}
+
+async function readExistingFile(filePath: string): Promise<ExistingFile> {
   try {
     const stat = await fs.stat(filePath);
     if (!stat.isFile()) {
-      return false;
+      return { exists: false, hasContent: false };
     }
     const raw = await fs.readFile(filePath, 'utf8');
-    return raw.trim().length > 0;
+    return { exists: true, hasContent: raw.trim().length > 0, mtimeMs: stat.mtimeMs };
   } catch {
-    return false;
+    return { exists: false, hasContent: false };
   }
 }
 
@@ -264,14 +313,30 @@ function getAgentsSearchDirectories(folder: string): string[] {
   return directories;
 }
 
-export async function discoverAgentsFiles(workspaceFolders: string[]): Promise<AgentsFile[]> {
+export async function discoverAgentsFiles(
+  workspaceFolders: string[],
+  problems: Problem[],
+): Promise<AgentsFile[]> {
   const files: AgentsFile[] = [];
   const seen = new Set<string>();
 
   const globalPath = path.join(os.homedir(), '.config', 'opencode', 'AGENTS.md');
-  if (await hasContent(globalPath)) {
-    seen.add(normalizePath(globalPath));
-    files.push({ filePath: globalPath, scope: 'global', label: '~/.config/opencode/AGENTS.md' });
+  const globalFile = await readExistingFile(globalPath);
+  seen.add(normalizePath(globalPath));
+  if (globalFile.exists && !globalFile.hasContent) {
+    problems.push({
+      filePath: globalPath,
+      severity: 'info',
+      message: 'AGENTS.md está vacío y no se lista en la vista.',
+    });
+  }
+  if (globalFile.hasContent) {
+    files.push({
+      filePath: globalPath,
+      scope: 'global',
+      label: '~/.config/opencode/AGENTS.md',
+      mtimeMs: globalFile.mtimeMs,
+    });
   }
 
   for (const folder of workspaceFolders) {
@@ -282,14 +347,26 @@ export async function discoverAgentsFiles(workspaceFolders: string[]): Promise<A
         continue;
       }
       seen.add(key);
-      if (await hasContent(candidate)) {
-        const relative = path.relative(folder, directory);
-        files.push({
+
+      const file = await readExistingFile(candidate);
+      if (file.exists && !file.hasContent) {
+        problems.push({
           filePath: candidate,
-          scope: 'project',
-          label: relative.length === 0 ? 'workspace' : relative,
+          severity: 'info',
+          message: 'AGENTS.md está vacío y no se lista en la vista.',
         });
       }
+      if (!file.hasContent) {
+        continue;
+      }
+
+      const relative = path.relative(folder, directory);
+      files.push({
+        filePath: candidate,
+        scope: 'project',
+        label: relative.length === 0 ? 'workspace' : relative,
+        mtimeMs: file.mtimeMs,
+      });
     }
   }
 
@@ -297,14 +374,15 @@ export async function discoverAgentsFiles(workspaceFolders: string[]): Promise<A
 }
 
 export async function discoverSkills(options: DiscoveryOptions): Promise<SkillsModel> {
+  const problems: Problem[] = [];
   const globalSources = getGlobalSkillSources(options.includeCompatibility);
   const localSources = getLocalSkillSources(options.workspaceFolders, options.includeCompatibility, globalSources);
 
   const [globalSkills, localSkills, agentsFiles] = await Promise.all([
-    scanSources(globalSources, options.log),
-    scanSources(localSources, options.log),
-    discoverAgentsFiles(options.workspaceFolders),
+    scanSources(globalSources, options.log, problems),
+    scanSources(localSources, options.log, problems),
+    discoverAgentsFiles(options.workspaceFolders, problems),
   ]);
 
-  return { globalSkills, localSkills, agentsFiles };
+  return { globalSkills, localSkills, agentsFiles, mcpServers: [], mcpIssues: [], problems };
 }

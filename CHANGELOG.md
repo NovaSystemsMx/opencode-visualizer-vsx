@@ -6,9 +6,30 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Añadido
+
+- Vista `MCP SERVERS` con los servidores de `mcp.servers` en `opencode.json(c)` del workspace y global, con soporte de JSONC y estado `disabled`.
+- Botón `Open MCP Config` que abre o crea el archivo de configuración de MCP.
+- Botón `Abrir OpenCode` en la barra de las vistas y del editor, que abre la terminal de OpenCode y ejecuta `opencode`.
+- Inserción de `@ruta` del archivo o la selección en la terminal de OpenCode con `Ctrl+Alt+K`.
+- Atajos `Ctrl+Escape` para abrir OpenCode y `Ctrl+Shift+Escape` para una terminal nueva.
+- Creación de skills y `AGENTS.md` desde plantilla, en el workspace o global, sin sobrescribir archivos existentes.
+- Asistente `Añadir servidor MCP` para registrar servidores `local` o `remote`, con variables de entorno o headers opcionales y conservación de JSONC cuando el archivo ya tiene `mcp.servers`.
+- Acciones para habilitar, deshabilitar y eliminar servidores MCP desde el árbol, conservando comentarios y comas finales.
+- Nodos de error y aviso en `MCP SERVERS` para los archivos de configuración inválidos, con el mensaje y acceso directo al archivo.
+- Plantillas de steering para `AGENTS.md`: base, producto, tecnología, estructura y una versión completa que reúne las tres.
+- Comando `Reanudar última sesión` para abrir OpenCode con `--continue` en una terminal nueva.
+- Lectura de `model` y `default_agent` de `opencode.json(c)`, visibles en el tooltip de la barra de estado y en el menú rápido.
+- Barra de estado con los conteos y un menú rápido de acciones.
+- Filtro compartido por las tres vistas y orden de skills por nombre, ruta o fecha.
+- Favoritos persistentes por skill.
+- Acciones de contexto para revelar archivos y copiar el ID o la ruta.
+- Diagnósticos en el panel Problemas para IDs duplicados, frontmatter inválido, JSON inválido y `AGENTS.md` vacío.
+
 ### Cambiado
 
 - Pestañas de la extensión renombradas a `SKILLS` y `AGENT STEERING`.
+- `Open MCP Config` abre el archivo de configuración existente de mayor precedencia y solo crea `opencode.json` cuando no hay ninguno.
 
 ## [0.1.0] - 2026-12-05
 

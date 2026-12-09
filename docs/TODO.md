@@ -1,6 +1,6 @@
 # TODO
 
-Backlog de ideas para que `opencode-visualizer-vsx` sea la extensión no oficial de OpenCode con la ergonomía de Kiro. La lista se vacía a medida que se implementa cada punto.
+Backlog de ideas para que `opencode-visualizer-vsx` sea la extensión no oficial de Opencode con la ergonomía de Kiro. La lista se vacía a medida que se implementa cada punto.
 
 ## Convenciones
 
@@ -16,18 +16,18 @@ Backlog de ideas para que `opencode-visualizer-vsx` sea la extensión no oficial
 - [x] Vista `MCP SERVERS` con lectura de `mcp.servers` en `opencode.json(c)`.
 - [x] Botón `Open MCP Config` con creación del archivo si no existe.
 - [x] Asistente `Añadir servidor MCP` para servidores `local` o `remote`.
-- [x] Botón `Abrir OpenCode` en las vistas y en la barra del editor, con terminal en `ViewColumn.Beside`.
+- [x] Botón `Abrir Opencode` en las vistas y en la barra del editor, con terminal en `ViewColumn.Beside`.
 - [x] Barra de estado, filtro, orden, favoritos, acciones de contexto y diagnósticos.
 
 ## Prioridad alta
 
 ### Paridad con la extensión oficial
 
-- [x] Insertar `@ruta` del archivo activo o de la selección en la terminal de OpenCode (`S`). Equivale a `addFilepathToTerminal` de `sst-dev.opencode`.
+- [x] Insertar `@ruta` del archivo activo o de la selección en la terminal de Opencode (`S`). Equivale a `addFilepathToTerminal` de `sst-dev.opencode`.
   - Formato `@ruta#linea` para una línea y `@ruta#inicio-fin` para un rango.
   - Atajo `Ctrl+Alt+K`.
   - Solo cuando la terminal activa se llama `opencode`.
-- [x] Atajo `Ctrl+Escape` para abrir OpenCode (`S`).
+- [x] Atajo `Ctrl+Escape` para abrir Opencode (`S`).
 - [x] Atajo `Ctrl+Shift+Escape` para terminal nueva (`S`).
 - [x] Comando separado para abrir siempre una terminal nueva, sin reutilizar la existente (`S`).
 
@@ -78,13 +78,13 @@ Backlog de ideas para que `opencode-visualizer-vsx` sea la extensión no oficial
 - [ ] Modos de inclusión de steering (`always`, `fileMatch`, `manual`) con indicador en la fila (`M`).
   - Requiere definir si se adopta metadata propia en `AGENTS.md` o el formato de Kiro.
 - [ ] Hooks por evento (guardar, commit) (`L`).
-  - OpenCode no trae hooks nativos; habría que mapearlos a eventos de VS Code.
+  - Opencode no trae hooks nativos; habría que mapearlos a eventos de VS Code.
 - [ ] Specs (`requirements`/`design`/`tasks`) (`L`).
   - Se aleja del propósito actual; validar antes de empezar.
 
 ## Sesiones
 
-- [x] Reanudar la última sesión de OpenCode desde un botón (`M`).
+- [x] Reanudar la última sesión de Opencode desde un botón (`M`).
   - Verificado que el CLI ofrece `--continue` / `-c`.
   - Abre una terminal nueva `opencode` con `opencode --continue` y `OPENCODE_CALLER=vscode`.
 - [x] Mostrar el modelo o agente por defecto leyendo el `opencode.json` (`S`).

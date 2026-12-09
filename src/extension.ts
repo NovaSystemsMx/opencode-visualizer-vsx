@@ -31,7 +31,7 @@ const OPENCODE_TERMINAL_COMMAND = 'opencode';
 const OPENCODE_RESUME_COMMAND = 'opencode --continue';
 
 export function activate(context: vscode.ExtensionContext): void {
-  const log = vscode.window.createOutputChannel('OpenCode Visualizer');
+  const log = vscode.window.createOutputChannel('Opencode Visualizer');
   context.subscriptions.push(log);
 
   const store = new SkillsModelStore(createModelLoader(log), log, context.globalState);
@@ -74,7 +74,7 @@ export function activate(context: vscode.ExtensionContext): void {
     const visibleSkills = store.getSkills('local').length + store.getSkills('global').length;
     skillsView.message =
       totalSkills === 0
-        ? 'No se encontraron skills de OpenCode.'
+        ? 'No se encontraron skills de Opencode.'
         : filtering && visibleSkills === 0
           ? 'Ninguna skill coincide con el filtro.'
           : undefined;
@@ -104,7 +104,7 @@ export function activate(context: vscode.ExtensionContext): void {
     statusBar.text = `$(symbol-method) ${totalSkills}  $(file) ${agentsFiles.length}  $(database) ${mcpServers.length}`;
 
     const tooltip = new vscode.MarkdownString();
-    tooltip.appendMarkdown('**OpenCode Visualizer**\n\n');
+    tooltip.appendMarkdown('**Opencode Visualizer**\n\n');
     tooltip.appendMarkdown(
       `- Skills: ${totalSkills} (Workspace ${localSkills.length} / Global ${globalSkills.length})\n`,
     );
@@ -130,7 +130,7 @@ export function activate(context: vscode.ExtensionContext): void {
         problem.message,
         toDiagnosticSeverity(problem.severity),
       );
-      diagnostic.source = 'OpenCode Visualizer';
+      diagnostic.source = 'Opencode Visualizer';
       const list = grouped.get(problem.filePath) ?? [];
       list.push(diagnostic);
       grouped.set(problem.filePath, list);
@@ -332,7 +332,7 @@ function insertFileReference(): void {
   const terminal = vscode.window.activeTerminal;
   if (!terminal || terminal.name !== OPENCODE_TERMINAL_NAME) {
     void vscode.window.showInformationMessage(
-      'Abre OpenCode con el botón Abrir OpenCode para insertar la referencia.',
+      'Abre Opencode con el botón Abrir Opencode para insertar la referencia.',
     );
     return;
   }
@@ -419,7 +419,7 @@ function buildAgentsBaseTemplate(): string {
   return [
     '# AGENTS.md',
     '',
-    'Instrucciones para los agentes de OpenCode.',
+    'Instrucciones para los agentes de Opencode.',
     '',
     '## Contexto',
     '',
@@ -754,7 +754,7 @@ async function copyNodeValue(node: TreeNode | undefined, kind: 'id' | 'path'): P
 
 async function filterView(store: SkillsModelStore): Promise<void> {
   const value = await vscode.window.showInputBox({
-    title: 'Filtrar OpenCode Visualizer',
+    title: 'Filtrar Opencode Visualizer',
     prompt: 'Texto para filtrar skills, AGENTS.md y servidores MCP',
     value: store.filter,
     placeHolder: 'Vacío para quitar el filtro',
@@ -888,7 +888,7 @@ class OpenCodeActionsWebviewProvider implements vscode.WebviewViewProvider {
 </style>
 </head>
 <body>
-  <button class="action" data-command="launch"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><polyline points="7 9 11 12 7 15"/><line x1="13" y1="15" x2="17" y2="15"/></svg><span>Abrir OpenCode</span></button>
+  <button class="action" data-command="launch"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><polyline points="7 9 11 12 7 15"/><line x1="13" y1="15" x2="17" y2="15"/></svg><span>Abrir Opencode</span></button>
   <button class="action" data-command="resume"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 4 3 9 8 9"/><polyline points="12 7 12 12 15.5 14"/></svg><span>Reanudar última sesión</span></button>
   <script nonce="${nonce}">
     const vscode = acquireVsCodeApi();
@@ -945,7 +945,7 @@ async function showMenu(store: SkillsModelStore): Promise<void> {
       run: 'opencodeVisualizer.clearFilter',
     },
     { label: '$(refresh) Refrescar', run: 'opencodeVisualizer.refresh' },
-    { label: '$(terminal) Abrir OpenCode', run: 'opencodeVisualizer.launchOpenCode' },
+    { label: '$(terminal) Abrir Opencode', run: 'opencodeVisualizer.launchOpenCode' },
     { label: '$(history) Reanudar última sesión', run: 'opencodeVisualizer.resumeOpenCode' },
     { label: '$(plug) Open MCP Config', run: 'opencodeVisualizer.openMcpConfig' },
     { label: '$(add) Añadir servidor MCP', run: 'opencodeVisualizer.addMcpServer' },
@@ -956,7 +956,7 @@ async function showMenu(store: SkillsModelStore): Promise<void> {
   ];
 
   const choice = await vscode.window.showQuickPick(items, {
-    title: 'OpenCode Visualizer',
+    title: 'Opencode Visualizer',
     placeHolder: 'Acción rápida',
   });
   if (choice) {
@@ -1188,7 +1188,7 @@ async function addMcpServer(store: SkillsModelStore, log: vscode.OutputChannel):
   }
 
   const typeChoices: Array<vscode.QuickPickItem & { value: 'local' | 'remote' }> = [
-    { label: 'Local', description: 'Comando que OpenCode ejecuta por stdio', value: 'local' },
+    { label: 'Local', description: 'Comando que Opencode ejecuta por stdio', value: 'local' },
     { label: 'Remoto', description: 'URL HTTP de un servidor MCP', value: 'remote' },
   ];
   const typeChoice = await vscode.window.showQuickPick(typeChoices, {

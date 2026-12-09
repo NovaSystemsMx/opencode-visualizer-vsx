@@ -96,7 +96,7 @@ function applyChomping(value: string, indicator: string): string {
 
 /**
  * Parser deliberadamente pequeño para el subconjunto de YAML que usa
- * OpenCode: valores inline, mapas anidados y block scalars (`>`/`|`).
+ * Opencode: valores inline, mapas anidados y block scalars (`>`/`|`).
  */
 export function parseFrontmatter(text: string): Frontmatter {
   const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);

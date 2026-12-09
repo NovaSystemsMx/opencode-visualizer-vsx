@@ -1,7 +1,7 @@
 {
   "name": "opencode-visualizer-vsx",
-  "displayName": "OpenCode Visualizer",
-  "description": "Lista las skills globales y locales de OpenCode y los archivos AGENTS.md.",
+  "displayName": "Opencode Visualizer",
+  "description": "Lista las skills globales y locales de Opencode y los archivos AGENTS.md.",
   "version": "0.2.6",
   "publisher": "NovaSystemsMx",
   "license": "MIT",
@@ -32,7 +32,7 @@
       "activitybar": [
         {
           "id": "opencodeVisualizer",
-          "title": "OPENCODE SETTINGS",
+          "title": "Opencode Settings",
           "icon": "media/icon.svg"
         }
       ]
@@ -65,7 +65,7 @@
     "commands": [
       {
         "command": "opencodeVisualizer.refresh",
-        "title": "OpenCode: Refrescar skills",
+        "title": "Opencode: Refrescar skills",
         "icon": "$(refresh)"
       },
       {
@@ -105,21 +105,21 @@
       },
       {
         "command": "opencodeVisualizer.launchOpenCode",
-        "title": "Abrir OpenCode",
+        "title": "Abrir Opencode",
         "icon": "$(terminal)"
       },
       {
         "command": "opencodeVisualizer.launchNewOpenCode",
-        "title": "Abrir OpenCode en terminal nueva"
+        "title": "Abrir Opencode en terminal nueva"
       },
       {
         "command": "opencodeVisualizer.resumeOpenCode",
-        "title": "Reanudar última sesión de OpenCode",
+        "title": "Reanudar última sesión de Opencode",
         "icon": "$(history)"
       },
       {
         "command": "opencodeVisualizer.insertFileReference",
-        "title": "Insertar referencia en OpenCode"
+        "title": "Insertar referencia en Opencode"
       },
       {
         "command": "opencodeVisualizer.createSkill",
@@ -133,15 +133,15 @@
       },
       {
         "command": "opencodeVisualizer.filterView",
-        "title": "OpenCode: Filtrar"
+        "title": "Opencode: Filtrar"
       },
       {
         "command": "opencodeVisualizer.clearFilter",
-        "title": "OpenCode: Limpiar filtro"
+        "title": "Opencode: Limpiar filtro"
       },
       {
         "command": "opencodeVisualizer.sortView",
-        "title": "OpenCode: Ordenar skills"
+        "title": "Opencode: Ordenar skills"
       },
       {
         "command": "opencodeVisualizer.addFavorite",
@@ -167,14 +167,24 @@
       },
       {
         "command": "opencodeVisualizer.showMenu",
-        "title": "OpenCode: Menú rápido"
+        "title": "Opencode: Menú rápido"
       },
       {
         "command": "opencodeVisualizer.showOpenCodeDefaults",
-        "title": "OpenCode: Mostrar modelo y agente por defecto"
+        "title": "Opencode: Mostrar modelo y agente por defecto"
       }
     ],
     "menus": {
+      "editor/title": [
+        {
+          "command": "opencodeVisualizer.launchOpenCode",
+          "group": "navigation"
+        },
+        {
+          "command": "opencodeVisualizer.resumeOpenCode",
+          "group": "navigation"
+        }
+      ],
       "view/item/context": [
         {
           "command": "opencodeVisualizer.addFavorite",
@@ -228,16 +238,6 @@
         }
       ],
       "view/title": [
-        {
-          "command": "opencodeVisualizer.launchOpenCode",
-          "when": "view == opencodeVisualizer.opencode",
-          "group": "navigation"
-        },
-        {
-          "command": "opencodeVisualizer.resumeOpenCode",
-          "when": "view == opencodeVisualizer.opencode",
-          "group": "navigation"
-        },
         {
           "command": "opencodeVisualizer.createSkill",
           "when": "view == opencodeVisualizer.skills",
@@ -339,7 +339,7 @@
       }
     ],
     "configuration": {
-      "title": "OpenCode Visualizer",
+      "title": "Opencode Visualizer",
       "properties": {
         "opencodeVisualizer.includeCompatibilitySkills": {
           "type": "boolean",

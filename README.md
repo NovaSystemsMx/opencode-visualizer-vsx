@@ -1,13 +1,13 @@
-# OpenCode Visualizer
+# Opencode Visualizer
 
-Extensión para VS Code y forks compatibles con VSIX que lista las skills globales y locales de OpenCode, los archivos `AGENTS.md` con contenido y los servidores MCP configurados.
+Extensión para VS Code y forks compatibles con VSIX que lista las skills globales y locales de Opencode, los archivos `AGENTS.md` con contenido y los servidores MCP configurados.
 
 Nombre oficial del proyecto y del repositorio: `opencode-visualizer-vsx`.
 
 ## Características
 
 - Panel propio en la Activity Bar con cuatro vistas:
-  - `OPENCODE`: botones Abrir OpenCode y Reanudar última sesión dentro de la vista (y en su cabecera).
+  - `OPENCODE`: botones Abrir Opencode y Reanudar última sesión dentro de la vista (y en su cabecera).
   - `SKILLS`: dividida en `Workspace` y `Global`.
   - `AGENT STEERING`: dividida en `Workspace` y `Global`.
   - `MCP SERVERS`: dividida en `Workspace` y `Global`.
@@ -19,18 +19,18 @@ Nombre oficial del proyecto y del repositorio: `opencode-visualizer-vsx`.
 - Botón `Open MCP Config` para abrir el archivo de configuración y dar de alta servidores MCP.
 - Asistente `Añadir servidor MCP` para registrar servidores `local` o `remote` con comando o URL.
 - Acciones para habilitar, deshabilitar y eliminar servidores MCP desde el árbol.
-- Vista `OPENCODE` (primera) con botones anchos estilo Kiro para abrir OpenCode o reanudar la última sesión, además de los iconos en su cabecera: Abrir reutiliza la terminal `opencode` o crea una en el área del editor y ejecuta `opencode`; Reanudar abre una terminal nueva con `opencode --continue`.
-- `Ctrl+Alt+K` inserta `@ruta` del archivo o de la selección en la terminal activa de OpenCode.
-- `Ctrl+Escape` abre OpenCode y `Ctrl+Shift+Escape` abre una terminal nueva.
+- Vista `OPENCODE` (primera) con botones anchos estilo Kiro para abrir Opencode o reanudar la última sesión, y sus iconos equivalentes van en la barra del editor: Abrir reutiliza la terminal `opencode` o crea una en el área del editor y ejecuta `opencode`; Reanudar abre una terminal nueva con `opencode --continue`.
+- `Ctrl+Alt+K` inserta `@ruta` del archivo o de la selección en la terminal activa de Opencode.
+- `Ctrl+Escape` abre Opencode y `Ctrl+Shift+Escape` abre una terminal nueva.
 - Botón de creación en `SKILLS` y `AGENT STEERING`: genera una skill o un `AGENTS.md` desde plantilla, en el workspace o global, con plantillas de steering para producto, tecnología y estructura.
 - Barra de estado con los conteos de skills, `AGENTS.md` y servidores MCP; al pulsarla se abre un menú rápido de acciones.
-- Tooltip de la barra de estado con el modelo (`model`) y el agente (`default_agent`) por defecto de OpenCode.
+- Tooltip de la barra de estado con el modelo (`model`) y el agente (`default_agent`) por defecto de Opencode.
 - Filtro y orden (nombre, ruta o fecha) compartidos por las tres vistas, y favoritos persistentes.
 - Acciones de contexto en los nodos: revelar en el explorador, copiar ID y copiar ruta.
 - Diagnósticos en el panel de problemas para IDs duplicados, frontmatter inválido, JSON inválido y archivos vacíos.
 - Soporta skills planas (`skills/<id>.md`) y en directorio (`skills/<id>/SKILL.md`).
 - Muestra el `name` y `description` del frontmatter; el ID se deriva de la ruta.
-- Aplica la precedencia de OpenCode cuando hay IDs duplicados.
+- Aplica la precedencia de Opencode cuando hay IDs duplicados.
 - Refresco automático al crear, modificar o eliminar archivos relevantes.
 - Solo lectura: no ejecuta skills ni scripts.
 
@@ -57,7 +57,7 @@ El botón `+` de `AGENT STEERING` pregunta el scope y después la plantilla:
 - `Estructura`: directorios, puntos de entrada, flujo de datos y dónde tocar.
 - `Completa`: producto, tecnología y estructura en un solo archivo.
 
-Las plantillas de steering se escriben como secciones de `AGENTS.md`, que es el archivo que lee OpenCode. No se crean archivos `.kiro/steering`. Si el archivo ya existe, no se sobrescribe: se avisa y se abre.
+Las plantillas de steering se escriben como secciones de `AGENTS.md`, que es el archivo que lee Opencode. No se crean archivos `.kiro/steering`. Si el archivo ya existe, no se sobrescribe: se avisa y se abre.
 
 ## MCP
 
@@ -78,15 +78,15 @@ El botón `+` abre el asistente `Añadir servidor MCP`. Pregunta el scope (`Work
 
 El asistente escribe en el archivo de configuración existente de mayor precedencia y, si no hay ninguno, crea el `opencode.json` del scope elegido. Si el archivo ya tiene `mcp.servers`, inserta el servidor conservando comentarios y comas finales; si esa estructura no existe, reescribe el JSON y avisa de que se pierden los comentarios. No sobrescribe un servidor con el mismo nombre.
 
-El menú de contexto de cada servidor permite habilitarlo o deshabilitarlo (escribe o cambia `disabled`) y eliminarlo con confirmación. Ambos cambios se aplican directamente sobre `mcp.servers` conservando comentarios y comas finales, porque el CLI de OpenCode solo expone `list`, `add`, `auth` y `logout`. Si el servidor no se puede localizar en el archivo, se muestra un error en lugar de reescribir la configuración. La barra de título de `MCP SERVERS` incluye *Deshabilitar todos* y *Habilitar todos* (aplican el cambio a cada servidor conservando el JSONC), y cada fila muestra un icono en línea para deshabilitar si está activo o habilitar si está deshabilitado.
+El menú de contexto de cada servidor permite habilitarlo o deshabilitarlo (escribe o cambia `disabled`) y eliminarlo con confirmación. Ambos cambios se aplican directamente sobre `mcp.servers` conservando comentarios y comas finales, porque el CLI de Opencode solo expone `list`, `add`, `auth` y `logout`. Si el servidor no se puede localizar en el archivo, se muestra un error en lugar de reescribir la configuración. La barra de título de `MCP SERVERS` incluye *Deshabilitar todos* y *Habilitar todos* (aplican el cambio a cada servidor conservando el JSONC), y cada fila muestra un icono en línea para deshabilitar si está activo o habilitar si está deshabilitado.
 
 Si un archivo de configuración tiene JSON inválido, `mcp.servers` no es un objeto o una entrada de servidor no es válida, la vista muestra un nodo de error o aviso dentro del scope correspondiente. La etiqueta es el nombre del archivo, la descripción el mensaje y el tooltip la ruta completa; al pulsarlo se abre el archivo. Los mismos problemas aparecen en el panel Problemas.
 
 ## Productividad
 
-- Barra de estado con los conteos de skills, `AGENTS.md` y MCP. Al pulsarla se abre un menú rápido con filtrar, ordenar, refrescar, abrir OpenCode, configurar MCP y crear skill o `AGENTS.md`.
-- Filtro compartido por las tres vistas (`OpenCode: Filtrar`); se quita con `OpenCode: Limpiar filtro`.
-- Orden de skills por nombre, ruta o fecha de modificación (`OpenCode: Ordenar skills`). Los favoritos siempre aparecen primero.
+- Barra de estado con los conteos de skills, `AGENTS.md` y MCP. Al pulsarla se abre un menú rápido con filtrar, ordenar, refrescar, abrir Opencode, configurar MCP y crear skill o `AGENTS.md`.
+- Filtro compartido por las tres vistas (`Opencode: Filtrar`); se quita con `Opencode: Limpiar filtro`.
+- Orden de skills por nombre, ruta o fecha de modificación (`Opencode: Ordenar skills`). Los favoritos siempre aparecen primero.
 - Favoritos por skill con el icono de estrella; se guardan en el estado global del editor.
 - Acciones de contexto en cada nodo: revelar en el explorador, copiar ID y copiar ruta.
 - Diagnósticos en el panel Problemas para IDs de skill duplicados, frontmatter sin cerrar, JSON inválido, `mcp.servers` inválido y `AGENTS.md` vacío.

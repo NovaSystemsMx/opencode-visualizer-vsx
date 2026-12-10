@@ -6,6 +6,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [0.2.9] - 2026-12-09
+
 ### Cambiado
 
 - `AGENT STEERING` incluye también `CLAUDE.md`, `GEMINI.md`, `CURSOR.md`, `KIRO.md`, `.cursorrules` y `.github/copilot-instructions.md` cuando existen y tienen contenido (solo en proyecto; el global sigue siendo solo `AGENTS.md`).

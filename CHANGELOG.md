@@ -6,6 +6,14 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Añadido
+
+- Grupo `Core` en la vista `COMMANDS` con los comandos integrados de OpenCode (`/init` y `/review`) y su descripción; un comando personalizado con el mismo nombre sustituye al integrado.
+
+### Cambiado
+
+- Las vistas que arrancan cerradas (`COMMANDS`, `PROVIDERS` y `PERMISSIONS`) se colocan después de `MCP SERVERS`.
+
 ## [0.2.11] - 2026-12-09
 
 ### Añadido

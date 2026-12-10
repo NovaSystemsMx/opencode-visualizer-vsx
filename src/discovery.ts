@@ -383,6 +383,7 @@ export async function discoverSkills(options: DiscoveryOptions): Promise<SkillsM
     permissions: [],
     permissionIssues: [],
     commands: [],
+    coreCommands: [],
     commandIssues: [],
     problems,
   };

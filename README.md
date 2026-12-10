@@ -10,15 +10,15 @@ Nombre oficial del proyecto y del repositorio: `opencode-visualizer-vsx`.
   - `OPENCODE`: botones Abrir Opencode y Reanudar última sesión dentro de la vista (y en su cabecera).
   - `SKILLS`: dividida en `Workspace` y `Global`.
   - `AGENT STEERING`: dividida en `Workspace` y `Global`.
-  - `COMMANDS`: dividida en `Workspace` y `Global`, con los comandos y su descripción.
   - `MCP SERVERS`: dividida en `Workspace` y `Global`.
+  - `COMMANDS`: dividida en `Workspace`, `Global` y `Core`, con los comandos y su descripción.
   - `PROVIDERS`: dividida en `Workspace` y `Global`, con los modelos de cada provider desplegables.
   - `PERMISSIONS`: dividida en `Workspace` y `Global`, con las reglas en el orden en que se aplican.
   `COMMANDS`, `PROVIDERS` y `PERMISSIONS` arrancan cerradas; los subgrupos sin elementos no se muestran.
 - Skills globales de `~/.config/opencode/skills` y rutas de compatibilidad.
 - Skills locales de `.opencode/skills` del workspace y sus directorios superiores.
 - Archivos de steering (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CURSOR.md`, `KIRO.md`, `.cursorrules`, copilot-instructions) de proyecto que existan y no estén vacíos, más el `AGENTS.md` global.
-- Comandos de `.opencode/commands` (y del directorio legado `command`) y de las secciones `commands`/`command` de la configuración; las rutas anidadas se convierten en nombres con `/`.
+- Comandos de `.opencode/commands` (y del directorio legado `command`), de las secciones `commands`/`command` de la configuración y los integrados de OpenCode (`/init`, `/review`); las rutas anidadas se convierten en nombres con `/`.
 - Servidores MCP declarados en `mcp.servers` de `opencode.json` o `opencode.jsonc`.
 - Providers declarados en `providers`, con sus modelos, endpoint y paquete; cada provider se despliega para ver sus modelos.
 - Reglas de `permissions` en orden, con el efecto `allow`, `deny` o `ask` visible en cada fila.
@@ -67,7 +67,7 @@ Las plantillas de steering se escriben como secciones de `AGENTS.md`, que es el 
 
 ## Comandos
 
-La vista `COMMANDS` lista los comandos de Opencode de solo lectura. Cada fila muestra `/nombre` y la descripción; el tooltip incluye agente, modelo, si se ejecuta como subagente y el archivo. Al pulsar un comando se abre su `.md` o el archivo de configuración que lo declara.
+La vista `COMMANDS` lista los comandos de Opencode de solo lectura en tres grupos: `Workspace`, `Global` y `Core`. Cada fila muestra `/nombre` y la descripción; en los comandos personalizados el tooltip incluye agente, modelo, si se ejecuta como subagente y el archivo, y al pulsarlos se abre su `.md` o el archivo de configuración que los declara. Los comandos del grupo `Core` son los integrados de OpenCode (`/init` y `/review`): muestran su descripción, no tienen archivo y no abren nada.
 
 Los comandos se leen de `.opencode/commands` y del directorio legado `.opencode/command`, desde el workspace hacia arriba, y de `~/.config/opencode/commands` y `~/.config/opencode/command`. Solo se incluyen archivos `.md`; las rutas anidadas forman el nombre con `/`:
 
@@ -95,7 +95,7 @@ También se admiten comandos en la configuración, bajo `commands` (o la clave a
 }
 ```
 
-La precedencia es la de Opencode: global, configuración directa del proyecto y por último `.opencode`, de lejos a cerca; los archivos de comando ganan a la configuración del mismo directorio. Si una sección tiene una forma incorrecta o una entrada no tiene plantilla, la vista muestra un nodo de aviso con acceso al archivo.
+La precedencia es la de Opencode: primero los integrados del core y después, de menor a mayor, los globales y los del proyecto con la configuración directa antes que `.opencode`, de lejos a cerca; los archivos de comando ganan a la configuración del mismo directorio. Si un comando personalizado se llama `/init` o `/review`, sustituye al integrado y este deja de mostrarse en `Core`. Si una sección tiene una forma incorrecta o una entrada no tiene plantilla, la vista muestra un nodo de aviso con acceso al archivo.
 
 ## MCP
 

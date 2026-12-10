@@ -95,6 +95,11 @@ export interface CommandEntry {
   mtimeMs?: number;
 }
 
+export interface BuiltinCommandEntry {
+  id: string;
+  description?: string;
+}
+
 export type ProblemSeverity = 'error' | 'warning' | 'info';
 
 export interface Problem {
@@ -114,6 +119,7 @@ export interface SkillsModel {
   permissions: PermissionRule[];
   permissionIssues: ConfigIssue[];
   commands: CommandEntry[];
+  coreCommands: BuiltinCommandEntry[];
   commandIssues: ConfigIssue[];
   defaultModel?: string;
   defaultAgent?: string;

@@ -56,15 +56,15 @@
           "icon": "media/icon.svg"
         },
         {
+          "id": "opencodeVisualizer.mcp",
+          "name": "MCP SERVERS",
+          "icon": "media/icon.svg"
+        },
+        {
           "id": "opencodeVisualizer.commands",
           "name": "COMMANDS",
           "icon": "media/icon.svg",
           "visibility": "collapsed"
-        },
-        {
-          "id": "opencodeVisualizer.mcp",
-          "name": "MCP SERVERS",
-          "icon": "media/icon.svg"
         },
         {
           "id": "opencodeVisualizer.providers",
@@ -221,7 +221,7 @@
         },
         {
           "command": "opencodeVisualizer.copyNodeId",
-          "when": "viewItem =~ /^opencode(Skill|Command|McpServer|Provider)/",
+          "when": "viewItem =~ /^opencode(Skill|Command|CoreCommand|McpServer|Provider)/",
           "group": "1_actions@3"
         },
         {

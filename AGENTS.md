@@ -10,7 +10,7 @@ Extensión para VS Code y sus forks (cualquier editor que acepte el formato VSIX
 
 - Skills globales y locales de Opencode.
 - Archivos de steering de un solo fichero en el proyecto (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CURSOR.md`, `KIRO.md`, `.cursorrules` y `.github/copilot-instructions.md`) cuando existan y tengan contenido; en global solo `AGENTS.md`.
-- Comandos de `.opencode/commands` (y del directorio legado `command`) y de la configuración de Opencode.
+- Comandos de `.opencode/commands` (y del directorio legado `command`), de la configuración de Opencode y los integrados de OpenCode (`/init`, `/review`).
 - Servidores MCP declarados en la configuración de Opencode.
 - Providers y reglas de permisos de la configuración de Opencode.
 
@@ -27,7 +27,7 @@ No lista agentes/subagentes, plugins ni otros recursos de Opencode.
 - Servidores MCP: leer `mcp.servers` de `~/.config/opencode/opencode.json(c)`, del `opencode.json(c)` del workspace y de `.opencode/opencode.json(c)`.
 - Providers: leer `providers` de los mismos archivos, fusionando por id y modelo como Opencode (campos no definidos se heredan del archivo de menor precedencia).
 - Permisos: leer `permissions` de los mismos archivos y listarlas en orden de precedencia; no se reordenan porque gana la última regla que coincide.
-- Comandos: leer `.opencode/commands` y el directorio legado `.opencode/command` (globales y de proyecto) y las secciones `commands` y `command` de la configuración. Solo archivos `.md`; las rutas anidadas forman el nombre con `/`. La configuración más próxima gana y los archivos de comando prevalecen sobre la configuración del mismo directorio.
+- Comandos: leer `.opencode/commands` y el directorio legado `.opencode/command` (globales y de proyecto) y las secciones `commands` y `command` de la configuración. Solo archivos `.md`; las rutas anidadas forman el nombre con `/`. La configuración más próxima gana y los archivos de comando prevalecen sobre la configuración del mismo directorio. También se listan los comandos integrados de OpenCode (`/init`, `/review`), que no proceden de disco; un personalizado con el mismo nombre los sustituye y el integrado se omite.
 - Soportar JSONC (comentarios y comas finales) y mostrar servidores `local` y `remote`, incluido `disabled`.
 - Solo lectura: nunca ejecutar skills ni sus scripts.
 
@@ -39,11 +39,11 @@ No lista agentes/subagentes, plugins ni otros recursos de Opencode.
 
 ## UI
 
-- Siete vistas propias en la Activity Bar: `OPENCODE`, `SKILLS`, `AGENT STEERING`, `COMMANDS`, `MCP SERVERS`, `PROVIDERS` y `PERMISSIONS`. `COMMANDS`, `PROVIDERS` y `PERMISSIONS` arrancan cerradas (`visibility: "collapsed"`) para no alargar el panel.
-- Dentro de cada vista, subgrupos `Workspace` y `Global`, en ese orden. Las filas de scope no llevan icono: solo la flecha del desplegable. Un subgrupo sin elementos no se muestra. En `AGENT STEERING`, la etiqueta de origen solo se muestra cuando el `AGENTS.md` está en un directorio superior al workspace (ruta relativa); en la raíz y en el global se omite por redundante.
-- Los nodos de skill abren su archivo (`SKILL.md` o `<id>.md`); los de `AGENTS.md`, `COMMANDS` y MCP abren el archivo correspondiente.
+- Siete vistas propias en la Activity Bar: `OPENCODE`, `SKILLS`, `AGENT STEERING`, `MCP SERVERS`, `COMMANDS`, `PROVIDERS` y `PERMISSIONS`. Las vistas que arrancan cerradas (`COMMANDS`, `PROVIDERS` y `PERMISSIONS`, con `visibility: "collapsed"`) van siempre después de `MCP SERVERS` para no alargar el panel.
+- Dentro de cada vista, subgrupos `Workspace` y `Global`, en ese orden. En `COMMANDS` hay además un tercer subgrupo `Core` para los comandos integrados de OpenCode. Las filas de scope no llevan icono: solo la flecha del desplegable. Un subgrupo sin elementos no se muestra. En `AGENT STEERING`, la etiqueta de origen solo se muestra cuando el `AGENTS.md` está en un directorio superior al workspace (ruta relativa); en la raíz y en el global se omite por redundante.
+- Los nodos de skill abren su archivo (`SKILL.md` o `<id>.md`); los de `AGENTS.md`, los comandos personalizados de `COMMANDS` y MCP abren el archivo correspondiente. Los comandos del grupo `Core` no tienen archivo y no abren nada.
 - En los nodos de skill, la descripción del frontmatter se muestra a la derecha; se trunca con `…` a 80 caracteres y se omite si falta o repite el nombre. El texto completo queda en el tooltip.
-- La vista `COMMANDS` muestra cada comando como `/nombre` (con `/` en las rutas anidadas) y la descripción a la derecha; el tooltip incluye agente, modelo, ejecución como subagente y archivo. Los comandos se ordenan por nombre.
+- La vista `COMMANDS` muestra cada comando como `/nombre` (con `/` en las rutas anidadas) y la descripción a la derecha; el tooltip incluye agente, modelo, ejecución como subagente y archivo. Los comandos se ordenan por nombre. Los del grupo `Core` muestran su descripción integrada y un tooltip de origen sin archivo; si existe un personalizado con el mismo nombre, el integrado se omite.
 - La vista `MCP SERVERS` muestra el tipo (`local`/`remote`) a la derecha y el comando o URL en el tooltip.
 - La vista `PROVIDERS` muestra cada provider por su id, con el nombre y el número de modelos a la derecha; el provider se despliega en sus modelos (nombre o id, `modelID` y estado) y el tooltip incluye paquete, `baseURL`, modelos y archivo. Los providers se ordenan por nombre.
 - La vista `PERMISSIONS` muestra cada regla como `action` con `resource · effect` a la derecha, sin reordenar, e icono `pass`/`error`/`question` según `allow`/`deny`/`ask`. El tooltip indica la posición y que gana la última regla que coincide.
@@ -94,7 +94,7 @@ No lista agentes/subagentes, plugins ni otros recursos de Opencode.
 - `src/tree.ts`: almacén del modelo, TreeDataProvider por vista y nodos.
 - `src/mcp.ts`: rutas de configuración, parser JSONC y descubrimiento de servidores MCP.
 - `src/providers.ts`: descubrimiento de `providers` y `permissions` sobre los mismos archivos de configuración, con fusión por precedencia.
-- `src/commands.ts`: descubrimiento de comandos desde `.opencode/commands` (y `command`) y desde `commands`/`command` en la configuración.
+- `src/commands.ts`: descubrimiento de comandos personalizados desde `.opencode/commands` (y `command`) y desde `commands`/`command` en la configuración, más la lista fija `CORE_COMMANDS` de comandos integrados.
 - `src/frontmatter.ts`: parser mínimo del frontmatter, con soporte para valores inline, mapas anidados y block scalars (`>`/`|`).
 - `src/types.ts`: tipos compartidos.
 - `media/icon.svg`: icono monocromo de la Activity Bar.
@@ -111,7 +111,7 @@ No lista agentes/subagentes, plugins ni otros recursos de Opencode.
 - Los servidores MCP se leen solo de `mcp.servers` (formato V2); no se soporta la forma antigua con nombres directos bajo `mcp`.
 - Si hay varios archivos de configuración, el de `.opencode` prevalece sobre el directo y `opencode.jsonc` sobre `opencode.json`; los servidores globales y de workspace se muestran por separado. El orden real de lectura es: global, `opencode.json(c)` directo y por último `.opencode/opencode.json(c)`.
 - `PROVIDERS` y `PERMISSIONS` son vistas de solo lectura sobre los mismos archivos que MCP. Los providers se fusionan por id y los modelos por id de modelo (los campos no definidos se heredan); las reglas de permisos se concatenan y se muestran en orden de precedencia, sin ordenar, porque gana la última regla que coincide.
-- `COMMANDS` es de solo lectura. Lee `.opencode/commands` y el directorio legado `.opencode/command` (global en `~/.config/opencode`), además de `commands` y la forma antigua `command` de los archivos de configuración; si ambas claves existen en el mismo archivo, gana `commands`. Los comandos se identifican por su ruta relativa sin `.md`, con `/` para rutas anidadas, y se resuelven con la precedencia de Opencode: global, configuración directa del proyecto y por último `.opencode`, de lejos a cerca; los archivos de comando ganan a la configuración del mismo directorio. Cada nodo abre el `.md` o el archivo de configuración.
+- `COMMANDS` es de solo lectura. Lee `.opencode/commands` y el directorio legado `.opencode/command` (global en `~/.config/opencode`), además de `commands` y la forma antigua `command` de los archivos de configuración; si ambas claves existen en el mismo archivo, gana `commands`. Los comandos se identifican por su ruta relativa sin `.md`, con `/` para rutas anidadas, y se resuelven con la precedencia de Opencode: global, configuración directa del proyecto y por último `.opencode`, de lejos a cerca; los archivos de comando ganan a la configuración del mismo directorio. Cada nodo personalizado abre el `.md` o el archivo de configuración. Los comandos integrados (`/init`, `/review`) forman el grupo `Core`, con descripción y sin archivo; si hay un personalizado con el mismo nombre, el integrado se omite para no mostrar un comando que OpenCode ya no ejecutaría.
 - Los errores de forma de `commands`/`command` y del frontmatter de los comandos se muestran como nodos en `COMMANDS` y no se añaden al panel Problemas para no duplicar el diagnóstico de JSON inválido de MCP.
 - Los errores y avisos de forma de `providers`/`permissions` se muestran como nodos en su propia vista y no se añaden al panel Problemas para no duplicar el diagnóstico de JSON inválido que ya emite MCP.
 - `Open MCP Config` ofrece elegir workspace o global cuando hay workspace abierto y abre el archivo existente de mayor precedencia (`.opencode/opencode.jsonc`, `.opencode/opencode.json`, `opencode.jsonc` u `opencode.json`); si no existe ninguno, lo crea con `$schema` y `mcp.servers` vacío en la raíz del workspace o en `~/.config/opencode`.

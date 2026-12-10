@@ -5,7 +5,7 @@ import type { Log } from './discovery';
 import { getAncestorDirectories } from './discovery';
 import { parseFrontmatter } from './frontmatter';
 import { getGlobalMcpConfigDirectory, parseJsonc } from './mcp';
-import type { CommandEntry, ConfigIssue, McpScope } from './types';
+import type { BuiltinCommandEntry, CommandEntry, ConfigIssue, McpScope } from './types';
 
 export interface CommandsDiscoveryResult {
   commands: CommandEntry[];
@@ -20,6 +20,12 @@ interface ConfigContents {
 const COMMAND_DIRECTORIES = ['command', 'commands'] as const;
 const CONFIG_FILE_NAMES = ['opencode.json', 'opencode.jsonc'] as const;
 const MAX_COMMAND_DEPTH = 10;
+
+/** Comandos que OpenCode registra internamente; no proceden de un archivo ni de la configuración. */
+export const CORE_COMMANDS: BuiltinCommandEntry[] = [
+  { id: 'init', description: 'guided AGENTS.md setup' },
+  { id: 'review', description: 'review changes [commit|branch|pr], defaults to uncommitted' },
+];
 
 function normalizePath(value: string): string {
   return path.resolve(value).replace(/\\/g, '/').toLowerCase();
@@ -197,10 +203,11 @@ async function collectMarkdownFiles(
 }
 
 /**
- * Lee los comandos de `.opencode/commands` (y el directorio legado `command`)
+ * Lee los comandos personalizados de `.opencode/commands` (y el directorio legado `command`)
  * y de `commands`/`command` en los archivos de configuración. Respeta la
  * precedencia de Opencode: global, después el proyecto y, dentro de cada uno,
  * los archivos de comando por encima de la configuración del mismo directorio.
+ * Los comandos integrados de OpenCode se exponen aparte en `CORE_COMMANDS`.
  */
 export async function discoverCommands(
   workspaceFolders: string[],

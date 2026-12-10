@@ -14,7 +14,7 @@ import {
 } from './mcp';
 import { SectionTreeDataProvider, SkillsModelStore, SortMode, TreeNode } from './tree';
 import { discoverProvidersAndPermissions } from './providers';
-import { discoverCommands } from './commands';
+import { CORE_COMMANDS, discoverCommands } from './commands';
 import { McpServer, ProblemSeverity, SkillsModel } from './types';
 
 const SKILLS_VIEW_ID = 'opencodeVisualizer.skills';
@@ -115,9 +115,12 @@ export function activate(context: vscode.ExtensionContext): void {
           : undefined;
 
     const visibleCommands =
-      store.getCommands('workspace').length + store.getCommands('global').length;
+      store.getCommands('workspace').length +
+      store.getCommands('global').length +
+      store.getCoreCommands().length;
+    const totalCommands = commands.length + store.getEffectiveCoreCommands().length;
     commandsView.message =
-      commands.length === 0
+      totalCommands === 0
         ? 'No se encontraron comandos de Opencode.'
         : filtering && visibleCommands === 0
           ? 'Ningún comando coincide con el filtro.'
@@ -173,7 +176,7 @@ export function activate(context: vscode.ExtensionContext): void {
     );
     tooltip.appendMarkdown(`- Steering: ${agentsFiles.length}\n`);
     tooltip.appendMarkdown(`- MCP: ${mcpServers.length}\n`);
-    tooltip.appendMarkdown(`- Comandos: ${commands.length}\n`);
+    tooltip.appendMarkdown(`- Comandos: ${commands.length + store.getEffectiveCoreCommands().length}\n`);
     tooltip.appendMarkdown(`- Providers: ${providers.length}\n`);
     tooltip.appendMarkdown(`- Reglas de permisos: ${permissions.length}\n`);
     tooltip.appendMarkdown(`- Modelo: ${defaultModel ? `\`${defaultModel}\`` : 'no configurado'}\n`);
@@ -812,6 +815,9 @@ function getNodeId(node: TreeNode): string | undefined {
   if (node.kind === 'command') {
     return node.command.id;
   }
+  if (node.kind === 'coreCommand') {
+    return node.command.id;
+  }
   return undefined;
 }
 
@@ -1081,6 +1087,7 @@ function createModelLoader(log: vscode.OutputChannel): () => Promise<SkillsModel
       permissions: settings.permissions,
       permissionIssues: settings.permissionIssues,
       commands: commands.commands,
+      coreCommands: CORE_COMMANDS,
       commandIssues: commands.commandIssues,
       defaultModel: mcp.defaults.model,
       defaultAgent: mcp.defaults.agent,

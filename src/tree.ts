@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import {
   AgentsFile,
+  BuiltinCommandEntry,
   CommandEntry,
   ConfigIssue,
   McpConfigIssue,
@@ -16,7 +17,7 @@ export type SectionId = 'skills' | 'agents' | 'commands' | 'mcp' | 'providers' |
 
 export type SortMode = 'name' | 'path' | 'modified';
 
-type ScopeId = 'workspace' | 'global';
+type ScopeId = 'workspace' | 'global' | 'core';
 
 interface ScopeNode {
   kind: 'scope';
@@ -71,11 +72,17 @@ interface CommandNode {
   command: CommandEntry;
 }
 
+interface CoreCommandNode {
+  kind: 'coreCommand';
+  command: BuiltinCommandEntry;
+}
+
 export type TreeNode =
   | ScopeNode
   | SkillNode
   | AgentsNode
   | CommandNode
+  | CoreCommandNode
   | McpNode
   | McpIssueNode
   | ProviderNode
@@ -94,6 +101,7 @@ const EMPTY_MODEL: SkillsModel = {
   permissions: [],
   permissionIssues: [],
   commands: [],
+  coreCommands: [],
   commandIssues: [],
   problems: [],
 };
@@ -291,6 +299,17 @@ export class SkillsModelStore {
       .sort((left, right) => left.id.localeCompare(right.id));
   }
 
+  getEffectiveCoreCommands(): BuiltinCommandEntry[] {
+    const overridden = new Set(this.model.commands.map((command) => command.id));
+    return (this.model.coreCommands ?? []).filter((command) => !overridden.has(command.id));
+  }
+
+  getCoreCommands(): BuiltinCommandEntry[] {
+    return this.getEffectiveCoreCommands()
+      .filter((command) => this.matches(command.id, command.description, 'Core'))
+      .sort((left, right) => left.id.localeCompare(right.id));
+  }
+
   getCommandIssues(scope: 'global' | 'workspace'): ConfigIssue[] {
     return this.sortIssues(
       this.model.commandIssues.filter(
@@ -361,6 +380,9 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
       const scopes: ScopeNode[] = [
         { kind: 'scope', section: this.section, id: 'workspace', label: 'Workspace' },
         { kind: 'scope', section: this.section, id: 'global', label: 'Global' },
+        ...(this.section === 'commands'
+          ? [{ kind: 'scope', section: this.section, id: 'core', label: 'Core' } as ScopeNode]
+          : []),
       ];
       return scopes.filter((scope) => this.countFor(scope.id) > 0);
     }
@@ -381,6 +403,12 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
     }
 
     if (this.section === 'commands') {
+      if (element.id === 'core') {
+        return this.store
+          .getCoreCommands()
+          .map((command): TreeNode => ({ kind: 'coreCommand', command }));
+      }
+
       const scope = element.id === 'workspace' ? 'workspace' : 'global';
       const issues = this.store
         .getCommandIssues(scope)
@@ -441,6 +469,9 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
     if (element.kind === 'command') {
       return this.createCommandItem(element.command);
     }
+    if (element.kind === 'coreCommand') {
+      return this.createCoreCommandItem(element.command);
+    }
     if (element.kind === 'mcpIssue') {
       return this.createMcpIssueItem(element.issue);
     }
@@ -470,6 +501,9 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
       );
     }
     if (this.section === 'commands') {
+      if (scope === 'core') {
+        return this.store.getCoreCommands().length;
+      }
       return (
         this.store.getCommands(scope === 'workspace' ? 'workspace' : 'global').length +
         this.store.getCommandIssues(scope === 'workspace' ? 'workspace' : 'global').length
@@ -794,6 +828,28 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
     tooltip.appendMarkdown(`\n\nArchivo: \`${command.filePath}\``);
 
     return tooltip;
+  }
+
+  private createCoreCommandItem(command: BuiltinCommandEntry): vscode.TreeItem {
+    const item = new vscode.TreeItem(`/${command.id}`, vscode.TreeItemCollapsibleState.None);
+
+    item.id = `core-command:${command.id}`;
+    item.description = command.description;
+    item.contextValue = 'opencodeCoreCommand';
+    item.iconPath = new vscode.ThemeIcon('play');
+
+    const tooltip = new vscode.MarkdownString();
+    tooltip.appendMarkdown(`**/${command.id}**`);
+    if (command.description) {
+      tooltip.appendMarkdown(`\n\n${command.description}`);
+    }
+    tooltip.appendMarkdown('\n\nOrigen: incluido en OpenCode');
+    tooltip.appendMarkdown(
+      '\n\nSin archivo: un comando personalizado con el mismo nombre lo sustituye.',
+    );
+    item.tooltip = tooltip;
+
+    return item;
   }
 
   private createAgentsItem(file: AgentsFile): vscode.TreeItem {

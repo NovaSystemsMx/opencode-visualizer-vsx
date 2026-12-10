@@ -18,7 +18,7 @@ Backlog de ideas para que `opencode-visualizer-vsx` sea la extensión no oficial
 - [x] Botón `Abrir Opencode` en las vistas y en la barra del editor, con terminal en `ViewColumn.Beside`.
 - [x] Barra de estado, filtro, orden, favoritos, acciones de contexto y diagnósticos.
 - [x] Vistas `PROVIDERS` y `PERMISSIONS` sobre la configuración de Opencode.
-- [x] Vista `COMMANDS` con los comandos de `.opencode/commands` y de la configuración.
+- [x] Vista `COMMANDS` con los comandos de `.opencode/commands`, de la configuración y los integrados del core.
 
 ## Prioridad alta
 
@@ -55,10 +55,10 @@ Backlog de ideas para que `opencode-visualizer-vsx` sea la extensión no oficial
 
 ## Vistas nuevas
 
-- [x] `COMMANDS`: comandos de `.opencode/commands/*.md` (y del directorio legado `command/`) y los de `commands`/`command` en `opencode.json(c)` (`M`).
+- [x] `COMMANDS`: comandos de `.opencode/commands/*.md` (y del directorio legado `command/`), los de `commands`/`command` en `opencode.json(c)` y los integrados del core en el grupo `Core` (`M`).
   - Nombres derivados de la ruta relativa sin `.md`, con `/` para rutas anidadas.
-  - Muestra descripción, agente, modelo y ejecución como subagente en el tooltip; cada nodo abre el archivo.
-  - Precedencia de Opencode: global, configuración directa del proyecto y por último `.opencode`; los archivos de comando ganan a la configuración del mismo directorio.
+  - Muestra descripción, agente, modelo y ejecución como subagente en el tooltip; cada nodo personalizado abre el archivo.
+  - Precedencia de Opencode: core, global, configuración directa del proyecto y por último `.opencode`; los archivos de comando ganan a la configuración del mismo directorio. Un personalizado `/init` o `/review` omite el integrado correspondiente.
 - [ ] `AGENTS`: subagentes de `.opencode/agent/*.md` (`M`).
 - [x] `PROVIDERS` y `PERMISSIONS`: lectura de `providers` y `permissions` de `opencode.json(c)` (`L`).
   - `PROVIDERS` muestra los providers por id con sus modelos desplegables, paquete y `baseURL` en el tooltip.

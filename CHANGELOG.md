@@ -6,6 +6,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [0.2.8] - 2026-12-09
+
 ### Cambiado
 
 - Se normaliza el idioma de la UI: frases y mensajes en español; nombres de vistas, contenedor y términos oficiales en inglés (p. ej. «(disabled)» pasa a «(deshabilitado)» en el árbol MCP).

@@ -82,6 +82,19 @@ export interface PermissionRule {
   configLabel: string;
 }
 
+export interface CommandEntry {
+  id: string;
+  scope: McpScope;
+  description?: string;
+  agent?: string;
+  model?: string;
+  subagent?: boolean;
+  source: 'file' | 'config';
+  filePath: string;
+  configLabel: string;
+  mtimeMs?: number;
+}
+
 export type ProblemSeverity = 'error' | 'warning' | 'info';
 
 export interface Problem {
@@ -100,6 +113,8 @@ export interface SkillsModel {
   providerIssues: ConfigIssue[];
   permissions: PermissionRule[];
   permissionIssues: ConfigIssue[];
+  commands: CommandEntry[];
+  commandIssues: ConfigIssue[];
   defaultModel?: string;
   defaultAgent?: string;
   problems: Problem[];

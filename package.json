@@ -1,7 +1,7 @@
 {
   "name": "opencode-visualizer-vsx",
   "displayName": "Opencode Visualizer",
-  "description": "Lista las skills globales y locales de Opencode y los archivos AGENTS.md.",
+  "description": "Lista skills, archivos de steering, comandos, servidores MCP, providers y permisos de Opencode.",
   "version": "0.2.10",
   "publisher": "NovaSystemsMx",
   "license": "MIT",
@@ -32,7 +32,7 @@
       "activitybar": [
         {
           "id": "opencodeVisualizer",
-          "title": "Opencode Settings",
+          "title": "Opencode Visualizer",
           "icon": "media/icon.svg"
         }
       ]
@@ -56,6 +56,12 @@
           "icon": "media/icon.svg"
         },
         {
+          "id": "opencodeVisualizer.commands",
+          "name": "COMMANDS",
+          "icon": "media/icon.svg",
+          "visibility": "collapsed"
+        },
+        {
           "id": "opencodeVisualizer.mcp",
           "name": "MCP SERVERS",
           "icon": "media/icon.svg"
@@ -63,12 +69,14 @@
         {
           "id": "opencodeVisualizer.providers",
           "name": "PROVIDERS",
-          "icon": "media/icon.svg"
+          "icon": "media/icon.svg",
+          "visibility": "collapsed"
         },
         {
           "id": "opencodeVisualizer.permissions",
           "name": "PERMISSIONS",
-          "icon": "media/icon.svg"
+          "icon": "media/icon.svg",
+          "visibility": "collapsed"
         }
       ]
     },
@@ -203,17 +211,17 @@
         },
         {
           "command": "opencodeVisualizer.revealNode",
-          "when": "viewItem =~ /^opencode(Skill|Agents|McpServer|McpIssue|Provider|ProviderModel|Permission|ConfigIssue)/",
+          "when": "viewItem =~ /^opencode(Skill|Agents|Command|McpServer|McpIssue|Provider|ProviderModel|Permission|ConfigIssue)/",
           "group": "1_actions@1"
         },
         {
           "command": "opencodeVisualizer.copyNodePath",
-          "when": "viewItem =~ /^opencode(Skill|Agents|McpServer|McpIssue|Provider|ProviderModel|Permission|ConfigIssue)/",
+          "when": "viewItem =~ /^opencode(Skill|Agents|Command|McpServer|McpIssue|Provider|ProviderModel|Permission|ConfigIssue)/",
           "group": "1_actions@2"
         },
         {
           "command": "opencodeVisualizer.copyNodeId",
-          "when": "viewItem =~ /^opencode(Skill|McpServer|Provider)/",
+          "when": "viewItem =~ /^opencode(Skill|Command|McpServer|Provider)/",
           "group": "1_actions@3"
         },
         {
@@ -285,6 +293,11 @@
         },
         {
           "command": "opencodeVisualizer.filterView",
+          "when": "view == opencodeVisualizer.commands",
+          "group": "1_filter@1"
+        },
+        {
+          "command": "opencodeVisualizer.filterView",
           "when": "view == opencodeVisualizer.mcp",
           "group": "1_filter@1"
         },
@@ -306,6 +319,11 @@
         {
           "command": "opencodeVisualizer.clearFilter",
           "when": "view == opencodeVisualizer.agents",
+          "group": "1_filter@2"
+        },
+        {
+          "command": "opencodeVisualizer.clearFilter",
+          "when": "view == opencodeVisualizer.commands",
           "group": "1_filter@2"
         },
         {

@@ -6,6 +6,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Añadido
+
+- Vista `COMMANDS` con los comandos de `.opencode/commands` y del directorio legado `.opencode/command`, y los definidos en `commands`/`command` de `opencode.json(c)`; muestra descripción, agente, modelo y ejecución como subagente, y respeta la precedencia de Opencode.
+
+### Cambiado
+
+- El título del contenedor en la Activity Bar pasa a `Opencode Visualizer`, igual que el `displayName`, en lugar de `Opencode Settings`.
+- Las vistas `COMMANDS`, `PROVIDERS` y `PERMISSIONS` arrancan cerradas por defecto para no alargar el panel.
+
 ## [0.2.10] - 2026-12-09
 
 ### Añadido

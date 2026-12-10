@@ -18,6 +18,7 @@ Backlog de ideas para que `opencode-visualizer-vsx` sea la extensión no oficial
 - [x] Botón `Abrir Opencode` en las vistas y en la barra del editor, con terminal en `ViewColumn.Beside`.
 - [x] Barra de estado, filtro, orden, favoritos, acciones de contexto y diagnósticos.
 - [x] Vistas `PROVIDERS` y `PERMISSIONS` sobre la configuración de Opencode.
+- [x] Vista `COMMANDS` con los comandos de `.opencode/commands` y de la configuración.
 
 ## Prioridad alta
 
@@ -54,7 +55,10 @@ Backlog de ideas para que `opencode-visualizer-vsx` sea la extensión no oficial
 
 ## Vistas nuevas
 
-- [ ] `COMMANDS`: comandos de `.opencode/command/*.md` y los del `opencode.json` (`M`).
+- [x] `COMMANDS`: comandos de `.opencode/commands/*.md` (y del directorio legado `command/`) y los de `commands`/`command` en `opencode.json(c)` (`M`).
+  - Nombres derivados de la ruta relativa sin `.md`, con `/` para rutas anidadas.
+  - Muestra descripción, agente, modelo y ejecución como subagente en el tooltip; cada nodo abre el archivo.
+  - Precedencia de Opencode: global, configuración directa del proyecto y por último `.opencode`; los archivos de comando ganan a la configuración del mismo directorio.
 - [ ] `AGENTS`: subagentes de `.opencode/agent/*.md` (`M`).
 - [x] `PROVIDERS` y `PERMISSIONS`: lectura de `providers` y `permissions` de `opencode.json(c)` (`L`).
   - `PROVIDERS` muestra los providers por id con sus modelos desplegables, paquete y `baseURL` en el tooltip.
@@ -69,7 +73,7 @@ Backlog de ideas para que `opencode-visualizer-vsx` sea la extensión no oficial
   - Se publican en el panel Problemas mediante `DiagnosticCollection`.
 - [x] Acciones de contexto: revelar en el explorador, copiar ID y copiar ruta (`S`).
 - [x] Filtro, orden por nombre/ruta/fecha y favoritos (`M`).
-  - Filtro compartido por las tres vistas; favoritos persistidos en el estado global.
+  - Filtro compartido por las vistas de árbol; favoritos persistidos en el estado global.
 
 ## Kiro-like
 

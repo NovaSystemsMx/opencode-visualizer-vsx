@@ -14,10 +14,12 @@ import {
 } from './mcp';
 import { SectionTreeDataProvider, SkillsModelStore, SortMode, TreeNode } from './tree';
 import { discoverProvidersAndPermissions } from './providers';
+import { discoverCommands } from './commands';
 import { McpServer, ProblemSeverity, SkillsModel } from './types';
 
 const SKILLS_VIEW_ID = 'opencodeVisualizer.skills';
 const AGENTS_VIEW_ID = 'opencodeVisualizer.agents';
+const COMMANDS_VIEW_ID = 'opencodeVisualizer.commands';
 const MCP_VIEW_ID = 'opencodeVisualizer.mcp';
 const PROVIDERS_VIEW_ID = 'opencodeVisualizer.providers';
 const PERMISSIONS_VIEW_ID = 'opencodeVisualizer.permissions';
@@ -50,6 +52,10 @@ export function activate(context: vscode.ExtensionContext): void {
     treeDataProvider: new SectionTreeDataProvider('agents', store),
     showCollapseAll: true,
   });
+  const commandsView = vscode.window.createTreeView(COMMANDS_VIEW_ID, {
+    treeDataProvider: new SectionTreeDataProvider('commands', store),
+    showCollapseAll: true,
+  });
   const mcpView = vscode.window.createTreeView(MCP_VIEW_ID, {
     treeDataProvider: new SectionTreeDataProvider('mcp', store),
     showCollapseAll: true,
@@ -66,6 +72,7 @@ export function activate(context: vscode.ExtensionContext): void {
     ...(opencodeView ? [opencodeView] : []),
     skillsView,
     agentsView,
+    commandsView,
     mcpView,
     providersView,
     permissionsView,
@@ -79,8 +86,15 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(diagnostics);
 
   const updateMessages = (): void => {
-    const { localSkills, globalSkills, agentsFiles, mcpServers, providers, permissions } =
-      store.current;
+    const {
+      localSkills,
+      globalSkills,
+      agentsFiles,
+      mcpServers,
+      providers,
+      permissions,
+      commands,
+    } = store.current;
     const filtering = store.filter.length > 0;
 
     const totalSkills = localSkills.length + globalSkills.length;
@@ -98,6 +112,15 @@ export function activate(context: vscode.ExtensionContext): void {
         ? 'No se encontraron archivos de steering con contenido.'
         : filtering && visibleAgents === 0
           ? 'Ningún archivo de steering coincide con el filtro.'
+          : undefined;
+
+    const visibleCommands =
+      store.getCommands('workspace').length + store.getCommands('global').length;
+    commandsView.message =
+      commands.length === 0
+        ? 'No se encontraron comandos de Opencode.'
+        : filtering && visibleCommands === 0
+          ? 'Ningún comando coincide con el filtro.'
           : undefined;
 
     const visibleMcp = store.getMcp('workspace').length + store.getMcp('global').length;
@@ -135,6 +158,7 @@ export function activate(context: vscode.ExtensionContext): void {
       mcpServers,
       providers,
       permissions,
+      commands,
       defaultModel,
       defaultAgent,
     } = store.current;
@@ -149,6 +173,7 @@ export function activate(context: vscode.ExtensionContext): void {
     );
     tooltip.appendMarkdown(`- Steering: ${agentsFiles.length}\n`);
     tooltip.appendMarkdown(`- MCP: ${mcpServers.length}\n`);
+    tooltip.appendMarkdown(`- Comandos: ${commands.length}\n`);
     tooltip.appendMarkdown(`- Providers: ${providers.length}\n`);
     tooltip.appendMarkdown(`- Reglas de permisos: ${permissions.length}\n`);
     tooltip.appendMarkdown(`- Modelo: ${defaultModel ? `\`${defaultModel}\`` : 'no configurado'}\n`);
@@ -298,12 +323,16 @@ export function activate(context: vscode.ExtensionContext): void {
     for (const name of ['opencode.json', 'opencode.jsonc']) {
       addWatcher(getGlobalMcpConfigDirectory(), name);
     }
+    addWatcher(path.join(home, '.config', 'opencode'), 'commands/**');
+    addWatcher(path.join(home, '.config', 'opencode'), 'command/**');
 
     for (const folder of vscode.workspace.workspaceFolders ?? []) {
       const base = folder.uri.fsPath;
       for (const directoryName of ['.opencode', '.claude', '.agents']) {
         addWatcher(base, `${directoryName}/skills/**`);
       }
+      addWatcher(base, '.opencode/commands/**');
+      addWatcher(base, '.opencode/command/**');
       addWatcher(base, 'AGENTS.md');
       for (const name of ['opencode.json', 'opencode.jsonc']) {
         addWatcher(base, name);
@@ -761,6 +790,9 @@ function getNodeFilePath(node: TreeNode): string | undefined {
   if (node.kind === 'permission') {
     return node.rule.filePath;
   }
+  if (node.kind === 'command') {
+    return node.command.filePath;
+  }
   if (node.kind === 'configIssue') {
     return node.issue.filePath;
   }
@@ -776,6 +808,9 @@ function getNodeId(node: TreeNode): string | undefined {
   }
   if (node.kind === 'provider') {
     return node.provider.id;
+  }
+  if (node.kind === 'command') {
+    return node.command.id;
   }
   return undefined;
 }
@@ -807,7 +842,7 @@ async function copyNodeValue(node: TreeNode | undefined, kind: 'id' | 'path'): P
 async function filterView(store: SkillsModelStore): Promise<void> {
   const value = await vscode.window.showInputBox({
     title: 'Filtrar Opencode Visualizer',
-    prompt: 'Texto para filtrar skills, AGENTS.md, MCP, providers y permisos',
+    prompt: 'Texto para filtrar skills, AGENTS.md, comandos, MCP, providers y permisos',
     value: store.filter,
     placeHolder: 'Vacío para quitar el filtro',
     ignoreFocusOut: true,
@@ -993,7 +1028,7 @@ async function showMenu(store: SkillsModelStore): Promise<void> {
     },
     {
       label: '$(clear-all) Limpiar filtro',
-      description: 'Quita el filtro de las tres vistas',
+      description: 'Quita el filtro de las vistas de árbol',
       run: 'opencodeVisualizer.clearFilter',
     },
     { label: '$(refresh) Refrescar', run: 'opencodeVisualizer.refresh' },
@@ -1035,6 +1070,7 @@ function createModelLoader(log: vscode.OutputChannel): () => Promise<SkillsModel
     const settings = await discoverProvidersAndPermissions(workspaceFolders, (message) =>
       log.appendLine(message),
     );
+    const commands = await discoverCommands(workspaceFolders, (message) => log.appendLine(message));
 
     return {
       ...model,
@@ -1044,6 +1080,8 @@ function createModelLoader(log: vscode.OutputChannel): () => Promise<SkillsModel
       providerIssues: settings.providerIssues,
       permissions: settings.permissions,
       permissionIssues: settings.permissionIssues,
+      commands: commands.commands,
+      commandIssues: commands.commandIssues,
       defaultModel: mcp.defaults.model,
       defaultAgent: mcp.defaults.agent,
     };

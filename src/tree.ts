@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import {
   AgentsFile,
+  CommandEntry,
   ConfigIssue,
   McpConfigIssue,
   McpServer,
@@ -11,7 +12,7 @@ import {
   SkillsModel,
 } from './types';
 
-export type SectionId = 'skills' | 'agents' | 'mcp' | 'providers' | 'permissions';
+export type SectionId = 'skills' | 'agents' | 'commands' | 'mcp' | 'providers' | 'permissions';
 
 export type SortMode = 'name' | 'path' | 'modified';
 
@@ -65,10 +66,16 @@ interface ConfigIssueNode {
   issue: ConfigIssue;
 }
 
+interface CommandNode {
+  kind: 'command';
+  command: CommandEntry;
+}
+
 export type TreeNode =
   | ScopeNode
   | SkillNode
   | AgentsNode
+  | CommandNode
   | McpNode
   | McpIssueNode
   | ProviderNode
@@ -86,6 +93,8 @@ const EMPTY_MODEL: SkillsModel = {
   providerIssues: [],
   permissions: [],
   permissionIssues: [],
+  commands: [],
+  commandIssues: [],
   problems: [],
 };
 
@@ -266,6 +275,30 @@ export class SkillsModelStore {
     );
   }
 
+  getCommands(scope: 'global' | 'workspace'): CommandEntry[] {
+    return this.model.commands
+      .filter(
+        (command) =>
+          command.scope === scope &&
+          this.matches(
+            command.id,
+            command.description,
+            command.agent,
+            command.model,
+            command.configLabel,
+          ),
+      )
+      .sort((left, right) => left.id.localeCompare(right.id));
+  }
+
+  getCommandIssues(scope: 'global' | 'workspace'): ConfigIssue[] {
+    return this.sortIssues(
+      this.model.commandIssues.filter(
+        (issue) => issue.scope === scope && this.matches(issue.fileName, issue.message, issue.filePath),
+      ),
+    );
+  }
+
   async refresh(): Promise<void> {
     if (this.refreshing) {
       return;
@@ -347,6 +380,17 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
       return this.store.getSkills(scope).map((skill) => ({ kind: 'skill', skill }));
     }
 
+    if (this.section === 'commands') {
+      const scope = element.id === 'workspace' ? 'workspace' : 'global';
+      const issues = this.store
+        .getCommandIssues(scope)
+        .map((issue): TreeNode => ({ kind: 'configIssue', issue }));
+      const commands = this.store
+        .getCommands(scope)
+        .map((command): TreeNode => ({ kind: 'command', command }));
+      return [...issues, ...commands];
+    }
+
     if (this.section === 'mcp') {
       const scope = element.id === 'workspace' ? 'workspace' : 'global';
       const issues = this.store
@@ -394,6 +438,9 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
     if (element.kind === 'mcp') {
       return this.createMcpItem(element.server);
     }
+    if (element.kind === 'command') {
+      return this.createCommandItem(element.command);
+    }
     if (element.kind === 'mcpIssue') {
       return this.createMcpIssueItem(element.issue);
     }
@@ -420,6 +467,12 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
       return (
         this.store.getMcp(scope === 'workspace' ? 'workspace' : 'global').length +
         this.store.getMcpIssues(scope === 'workspace' ? 'workspace' : 'global').length
+      );
+    }
+    if (this.section === 'commands') {
+      return (
+        this.store.getCommands(scope === 'workspace' ? 'workspace' : 'global').length +
+        this.store.getCommandIssues(scope === 'workspace' ? 'workspace' : 'global').length
       );
     }
     if (this.section === 'providers') {
@@ -697,6 +750,50 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
     };
 
     return item;
+  }
+
+  private createCommandItem(command: CommandEntry): vscode.TreeItem {
+    const item = new vscode.TreeItem(`/${command.id}`, vscode.TreeItemCollapsibleState.None);
+
+    item.id = `command:${command.scope}:${command.id}`;
+    item.description = command.description;
+    item.contextValue = 'opencodeCommand';
+    item.iconPath = new vscode.ThemeIcon('play');
+    item.tooltip = this.createCommandTooltip(command);
+    item.command = {
+      command: 'opencodeVisualizer.openFile',
+      title: command.source === 'file' ? 'Abrir comando' : 'Abrir configuración',
+      arguments: [vscode.Uri.file(command.filePath)],
+    };
+
+    return item;
+  }
+
+  private createCommandTooltip(command: CommandEntry): vscode.MarkdownString {
+    const tooltip = new vscode.MarkdownString();
+    tooltip.appendMarkdown(`**/${command.id}**`);
+
+    if (command.description) {
+      tooltip.appendMarkdown(`\n\n${command.description}`);
+    }
+    if (command.agent) {
+      tooltip.appendMarkdown(`\n\nAgente: \`${command.agent}\``);
+    }
+    if (command.model) {
+      tooltip.appendMarkdown(`\n\nModelo: \`${command.model}\``);
+    }
+    if (command.subagent !== undefined) {
+      tooltip.appendMarkdown(
+        `\n\nEjecución: ${command.subagent ? 'subagente en segundo plano' : 'sesión actual'}`,
+      );
+    }
+
+    tooltip.appendMarkdown(
+      `\n\nOrigen: ${command.source === 'file' ? 'archivo de comando' : 'configuración'}`,
+    );
+    tooltip.appendMarkdown(`\n\nArchivo: \`${command.filePath}\``);
+
+    return tooltip;
   }
 
   private createAgentsItem(file: AgentsFile): vscode.TreeItem {

@@ -6,6 +6,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [0.2.10] - 2026-12-09
+
 ### Añadido
 
 - Vista `PROVIDERS` con los providers de `opencode.json(c)` por scope, sus modelos desplegables y el paquete y `baseURL` en el tooltip; los providers se fusionan por id como hace Opencode.

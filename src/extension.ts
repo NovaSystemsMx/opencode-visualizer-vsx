@@ -76,9 +76,9 @@ export function activate(context: vscode.ExtensionContext): void {
     const visibleAgents = store.getAgents('project').length + store.getAgents('global').length;
     agentsView.message =
       agentsFiles.length === 0
-        ? 'No se encontraron AGENTS.md con contenido.'
+        ? 'No se encontraron archivos de steering con contenido.'
         : filtering && visibleAgents === 0
-          ? 'Ningún AGENTS.md coincide con el filtro.'
+          ? 'Ningún archivo de steering coincide con el filtro.'
           : undefined;
 
     const visibleMcp = store.getMcp('workspace').length + store.getMcp('global').length;
@@ -102,7 +102,7 @@ export function activate(context: vscode.ExtensionContext): void {
     tooltip.appendMarkdown(
       `- Skills: ${totalSkills} (Workspace ${localSkills.length} / Global ${globalSkills.length})\n`,
     );
-    tooltip.appendMarkdown(`- AGENTS.md: ${agentsFiles.length}\n`);
+    tooltip.appendMarkdown(`- Steering: ${agentsFiles.length}\n`);
     tooltip.appendMarkdown(`- MCP: ${mcpServers.length}\n`);
     tooltip.appendMarkdown(`- Modelo: ${defaultModel ? `\`${defaultModel}\`` : 'no configurado'}\n`);
     tooltip.appendMarkdown(`- Agente: ${defaultAgent ? `\`${defaultAgent}\`` : 'no configurado'}\n`);

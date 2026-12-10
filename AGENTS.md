@@ -9,7 +9,7 @@ Nombre oficial del proyecto y del repositorio: `opencode-visualizer-vsx`.
 Extensión para VS Code y sus forks (cualquier editor que acepte el formato VSIX) que lista **únicamente**:
 
 - Skills globales y locales de Opencode.
-- Archivos `AGENTS.md` (global y de proyecto) cuando existan y tengan contenido.
+- Archivos de steering de un solo fichero en el proyecto (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CURSOR.md`, `KIRO.md`, `.cursorrules` y `.github/copilot-instructions.md`) cuando existan y tengan contenido; en global solo `AGENTS.md`.
 - Servidores MCP declarados en la configuración de Opencode.
 
 No lista agentes/subagentes, comandos, plugins ni otros recursos de Opencode.
@@ -28,7 +28,7 @@ No lista agentes/subagentes, comandos, plugins ni otros recursos de Opencode.
 
 ## Fuera de alcance (MVP)
 
-- Agentes/subagentes, comandos, plugins y el fallback a `CLAUDE.md`.
+- Agentes/subagentes, comandos, plugins y los directorios de reglas múltiples (`.cursor/rules/`, `.kiro/steering/`, `.windsurf/rules/`).
 - Editar skills o `AGENTS.md` desde la extensión.
 - Telemetría y llamadas de red.
 
@@ -118,6 +118,7 @@ No lista agentes/subagentes, comandos, plugins ni otros recursos de Opencode.
 - VS Code no permite botones en la cabecera del contenedor, botones sueltos sobre el panel ni fijar una vista expandida; los botones anchos estilo Kiro solo se pueden dibujar en una webview. Por eso la vista `OPENCODE` es una webview con Abrir/Reanudar dentro y esos iconos van en la barra del editor. Su registro va con `try/catch` para tolerar reinicios del Extension Host posteriores a una actualización. Los botones usan variables de tema neutras (`input.background`/`input.border`, hover con `list.hoverBackground`) en vez de las de botón, porque el tema de Antigravity tiñe el botón secundario de amarillo. Los botones miden el 90% del ancho de la vista, centrados y con altura fija uniforme de 34px.
 - El título del contenedor en la Activity Bar es `Opencode Settings`, no `Opencode` a secas (podría confundirse con la extensión oficial `sst-dev.opencode`) ni `Opencode Skills` (la extensión ya cubre más que skills).
 - Los nodos `AGENTS.md` usan el codicon `file` (documento con la esquina doblada), igual que su conteo en la barra de estado.
+- `AGENT STEERING` lista ficheros de steering de un solo fichero de varias herramientas (AGENTS/CLAUDE/GEMINI/CURSOR/KIRO/.cursorrules/copilot-instructions); los sistemas de reglas múltiples por carpetas quedan fuera para no inundar la vista. En global solo se lista `AGENTS.md`, como hasta ahora. Los nombres visibles omiten la extensión `.md` en ambos scopes.
 - Los nodos de servidor MCP usan el codicon `mcp`, igual que su conteo en la barra de estado.
 - El filtro y el criterio de orden viven en `SkillsModelStore` y aplican a las tres vistas; los favoritos se guardan en `globalState` con la clave `opencodeVisualizer.favorites` usando la ruta del archivo de la skill.
 - Los diagnósticos se publican con `vscode.languages.createDiagnosticCollection`: error para JSON inválido, warning para IDs duplicados o frontmatter inválido e info para `AGENTS.md` vacío.
@@ -139,6 +140,7 @@ No lista agentes/subagentes, comandos, plugins ni otros recursos de Opencode.
 - No crear repositorios ni hacer `commit`, `push`, `tag`, release o empaquetado de versión sin que el usuario lo pida explícitamente. Un cambio solicitado se implementa, se verifica y se deja en el working tree.
 - No asumir que un cambio implica confirmarlo: si solo se pide modificar algo, no se commitea.
 - Cuando se pida empaquetar o versionar, ejecutar el flujo completo (bump, CHANGELOG, build, VSIX, tag y release) salvo indicación contraria.
+- No eliminar releases anteriores en GitHub salvo petición explícita del usuario.
 - Actualizar `AGENTS.md` cuando se tomen decisiones nuevas (rutas, alcance, UI, dependencias).
 - Mantener `CHANGELOG.md` con formato Keep a Changelog: todo cambio significativo se registra bajo `[Unreleased]`; al empaquetar una versión, se mueve a la versión correspondiente con su fecha.
 - Antes de cerrar un cambio: typecheck, build y prueba manual de la vista.

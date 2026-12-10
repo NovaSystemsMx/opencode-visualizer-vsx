@@ -317,56 +317,44 @@ export async function discoverAgentsFiles(
   workspaceFolders: string[],
   problems: Problem[],
 ): Promise<AgentsFile[]> {
+  const steeringFileNames = ['AGENTS.md', 'CLAUDE.md', 'GEMINI.md', 'CURSOR.md', 'KIRO.md', '.cursorrules'];
+  const copilotInstructionsPath = path.join('.github', 'copilot-instructions.md');
+
   const files: AgentsFile[] = [];
   const seen = new Set<string>();
 
-  const globalPath = path.join(os.homedir(), '.config', 'opencode', 'AGENTS.md');
-  const globalFile = await readExistingFile(globalPath);
-  seen.add(normalizePath(globalPath));
-  if (globalFile.exists && !globalFile.hasContent) {
-    problems.push({
-      filePath: globalPath,
-      severity: 'info',
-      message: 'AGENTS.md está vacío y no se lista en la vista.',
-    });
-  }
-  if (globalFile.hasContent) {
-    files.push({
-      filePath: globalPath,
-      scope: 'global',
-      label: '~/.config/opencode/AGENTS.md',
-      mtimeMs: globalFile.mtimeMs,
-    });
-  }
+  const addFile = async (filePath: string, scope: 'global' | 'project', label: string): Promise<void> => {
+    const key = normalizePath(filePath);
+    if (seen.has(key)) {
+      return;
+    }
+    seen.add(key);
+
+    const file = await readExistingFile(filePath);
+    if (file.exists && !file.hasContent) {
+      problems.push({
+        filePath,
+        severity: 'info',
+        message: `${path.basename(filePath)} está vacío y no se lista en la vista.`,
+      });
+    }
+    if (!file.hasContent) {
+      return;
+    }
+    files.push({ filePath, fileName: path.basename(filePath), scope, label, mtimeMs: file.mtimeMs });
+  };
+
+  const home = os.homedir();
+  await addFile(path.join(home, '.config', 'opencode', 'AGENTS.md'), 'global', '~/.config/opencode/AGENTS.md');
 
   for (const folder of workspaceFolders) {
     for (const directory of getAgentsSearchDirectories(folder)) {
-      const candidate = path.join(directory, 'AGENTS.md');
-      const key = normalizePath(candidate);
-      if (seen.has(key)) {
-        continue;
-      }
-      seen.add(key);
-
-      const file = await readExistingFile(candidate);
-      if (file.exists && !file.hasContent) {
-        problems.push({
-          filePath: candidate,
-          severity: 'info',
-          message: 'AGENTS.md está vacío y no se lista en la vista.',
-        });
-      }
-      if (!file.hasContent) {
-        continue;
-      }
-
       const relative = path.relative(folder, directory);
-      files.push({
-        filePath: candidate,
-        scope: 'project',
-        label: relative.length === 0 ? 'workspace' : relative,
-        mtimeMs: file.mtimeMs,
-      });
+      const label = relative.length === 0 ? 'workspace' : relative;
+      for (const name of steeringFileNames) {
+        await addFile(path.join(directory, name), 'project', label);
+      }
+      await addFile(path.join(directory, copilotInstructionsPath), 'project', label);
     }
   }
 

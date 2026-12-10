@@ -24,6 +24,7 @@ export interface SkillEntry {
 
 export interface AgentsFile {
   filePath: string;
+  fileName: string;
   scope: 'global' | 'project';
   label: string;
   mtimeMs?: number;

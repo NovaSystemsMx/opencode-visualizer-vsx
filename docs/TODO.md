@@ -12,7 +12,7 @@ Backlog de ideas para que `opencode-visualizer-vsx` sea la extensión no oficial
 ## Estado actual
 
 - [x] Vista `SKILLS` con subgrupos `Workspace` y `Global`.
-- [x] Vista `AGENT STEERING` con los `AGENTS.md` con contenido.
+- [x] Vista `AGENT STEERING` con los archivos de steering con contenido.
 - [x] Vista `MCP SERVERS` con lectura de `mcp.servers` en `opencode.json(c)`.
 - [x] Botón `Open MCP Config` con creación del archivo si no existe.
 - [x] Botón `Abrir Opencode` en las vistas y en la barra del editor, con terminal en `ViewColumn.Beside`.

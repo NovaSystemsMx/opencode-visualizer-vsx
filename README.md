@@ -14,7 +14,7 @@ Nombre oficial del proyecto y del repositorio: `opencode-visualizer-vsx`.
   Los subgrupos sin elementos no se muestran.
 - Skills globales de `~/.config/opencode/skills` y rutas de compatibilidad.
 - Skills locales de `.opencode/skills` del workspace y sus directorios superiores.
-- Archivos `AGENTS.md` globales y de proyecto que existan y no estén vacíos.
+- Archivos de steering (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CURSOR.md`, `KIRO.md`, `.cursorrules`, copilot-instructions) de proyecto que existan y no estén vacíos, más el `AGENTS.md` global.
 - Servidores MCP declarados en `mcp.servers` de `opencode.json` o `opencode.jsonc`.
 - Botón `Open MCP Config` para abrir el archivo de configuración y dar de alta servidores MCP.
 - Acciones para habilitar, deshabilitar y eliminar servidores MCP desde el árbol.
@@ -39,7 +39,7 @@ Nombre oficial del proyecto y del repositorio: `opencode-visualizer-vsx`.
 | --- | --- |
 | Global | `~/.config/opencode/skills`, `~/.claude/skills`, `~/.agents/skills` |
 | Local | `.opencode/skills`, `.claude/skills`, `.agents/skills` desde el workspace hacia la raíz |
-| Instrucciones | `~/.config/opencode/AGENTS.md` y `AGENTS.md` desde el workspace hacia la raíz |
+| Instrucciones | `AGENTS.md`/`CLAUDE.md`/`GEMINI.md`/`CURSOR.md`/`KIRO.md`/`.cursorrules` desde el workspace hacia la raíz, `copilot-instructions.md` en `.github/` y `~/.config/opencode/AGENTS.md` global |
 | MCP | `~/.config/opencode/opencode.json(c)`, `opencode.json(c)` y `.opencode/opencode.json(c)` del workspace |
 
 Las rutas de compatibilidad se pueden desactivar con `opencodeVisualizer.includeCompatibilitySkills`.

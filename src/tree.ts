@@ -386,7 +386,8 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
   }
 
   private createAgentsItem(file: AgentsFile): vscode.TreeItem {
-    const item = new vscode.TreeItem('AGENTS.md', vscode.TreeItemCollapsibleState.None);
+    const displayName = file.fileName.replace(/\.md$/i, '');
+    const item = new vscode.TreeItem(displayName, vscode.TreeItemCollapsibleState.None);
 
     item.id = `agents:${file.filePath}`;
     item.description =

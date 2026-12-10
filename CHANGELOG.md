@@ -6,6 +6,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Cambiado
+
+- Se normaliza el idioma de la UI: frases y mensajes en español; nombres de vistas, contenedor y términos oficiales en inglés (p. ej. «(disabled)» pasa a «(deshabilitado)» en el árbol MCP).
+- La etiqueta «workspace»/«global» de los nodos `AGENTS.md` se omite por redundante con el grupo; solo se muestra la ruta relativa en directorios superiores.
+
 ## [0.2.7] - 2026-12-08
 
 ### Cambiado
@@ -20,6 +25,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - El icono de los servidores MCP pasa del codicon `server` al `database` (cilindro de discos), igual que en la barra de estado.
 - El icono de los nodos `AGENTS.md` pasa al codicon `file` (documento con la esquina doblada), igual que en la barra de estado.
 - Los botones de la webview `OPENCODE` ocupan el 90% del ancho, centrados y con altura/padding uniformes y más bajos (34px).
+- Se elimina el asistente «Añadir servidor MCP»; los servidores se dan de alta editando el archivo con *Abrir config*.
+- El icono de los servidores MCP pasa del codicon `database` al `mcp`, igual que en la barra de estado.
 
 ## [0.2.5] - 2026-12-08
 

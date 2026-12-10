@@ -323,38 +323,6 @@ export async function discoverMcpServers(
   };
 }
 
-export interface McpServerInput {
-  type: 'local' | 'remote';
-  command?: string[];
-  url?: string;
-  environment?: Record<string, string>;
-  headers?: Record<string, string>;
-}
-
-export function buildMcpServerConfig(input: McpServerInput): Record<string, unknown> {
-  if (input.type === 'remote') {
-    const value: Record<string, unknown> = { type: 'remote', url: input.url ?? '' };
-    if (input.headers && Object.keys(input.headers).length > 0) {
-      value.headers = input.headers;
-    }
-    return value;
-  }
-
-  const value: Record<string, unknown> = { type: 'local', command: input.command ?? [] };
-  if (input.environment && Object.keys(input.environment).length > 0) {
-    value.environment = input.environment;
-  }
-  return value;
-}
-
-export function createMcpConfigWithServer(name: string, value: unknown): string {
-  const config = {
-    $schema: MANIFEST_SCHEMA_URL,
-    mcp: { servers: { [name]: value } },
-  };
-  return `${JSON.stringify(config, null, 2)}\n`;
-}
-
 type JsoncTokenType = '{' | '}' | '[' | ']' | ':' | ',' | 'string' | 'value' | 'comment';
 
 interface JsoncToken {
@@ -654,31 +622,6 @@ function findServerEntry(input: string, name: string): ServerEntry | undefined {
 }
 
 /**
- * Inserta un servidor en el objeto `mcp.servers` conservando comentarios y
- * comas finales. Devuelve `undefined` si no encuentra la estructura.
- */
-export function upsertMcpServer(raw: string, name: string, value: unknown): string | undefined {
-  let parsed: unknown;
-  try {
-    parsed = parseJsonc(raw);
-  } catch {
-    return undefined;
-  }
-
-  const servers = getServersObject(parsed);
-  if (!servers || Object.prototype.hasOwnProperty.call(servers, name)) {
-    return undefined;
-  }
-
-  const span = findServersSpan(raw);
-  if (!span) {
-    return undefined;
-  }
-
-  return insertProperty(raw, span.open, span.close, name, value);
-}
-
-/**
  * Activa o desactiva un servidor cambiando `disabled` en su entrada y
  * conservando el resto del archivo, incluidos los comentarios.
  */
@@ -767,17 +710,4 @@ export function removeMcpServer(raw: string, name: string): string | undefined {
   }
 
   return output;
-}
-
-export async function readConfiguredServerNames(filePath: string): Promise<string[]> {
-  const contents = await readConfig(filePath);
-  if (!contents) {
-    return [];
-  }
-  try {
-    const servers = getServersObject(parseJsonc(contents.raw));
-    return servers ? Object.keys(servers) : [];
-  } catch {
-    return [];
-  }
 }

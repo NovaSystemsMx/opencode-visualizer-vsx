@@ -17,7 +17,6 @@ Nombre oficial del proyecto y del repositorio: `opencode-visualizer-vsx`.
 - Archivos `AGENTS.md` globales y de proyecto que existan y no estén vacíos.
 - Servidores MCP declarados en `mcp.servers` de `opencode.json` o `opencode.jsonc`.
 - Botón `Open MCP Config` para abrir el archivo de configuración y dar de alta servidores MCP.
-- Asistente `Añadir servidor MCP` para registrar servidores `local` o `remote` con comando o URL.
 - Acciones para habilitar, deshabilitar y eliminar servidores MCP desde el árbol.
 - Vista `OPENCODE` (primera) con botones anchos estilo Kiro para abrir Opencode o reanudar la última sesión, y sus iconos equivalentes van en la barra del editor: Abrir reutiliza la terminal `opencode` o crea una en el área del editor y ejecuta `opencode`; Reanudar abre una terminal nueva con `opencode --continue`.
 - `Ctrl+Alt+K` inserta `@ruta` del archivo o de la selección en la terminal activa de Opencode.
@@ -73,10 +72,6 @@ El botón `Open MCP Config` de la barra de la vista abre el archivo de configura
   }
 }
 ```
-
-El botón `+` abre el asistente `Añadir servidor MCP`. Pregunta el scope (`Workspace` o `Global`), el tipo (`local` o `remote`), el nombre y el comando o la URL. Opcionalmente acepta variables de entorno para `local` (`CLAVE=valor`) o headers para `remote` (`Clave: valor`), separados por comas.
-
-El asistente escribe en el archivo de configuración existente de mayor precedencia y, si no hay ninguno, crea el `opencode.json` del scope elegido. Si el archivo ya tiene `mcp.servers`, inserta el servidor conservando comentarios y comas finales; si esa estructura no existe, reescribe el JSON y avisa de que se pierden los comentarios. No sobrescribe un servidor con el mismo nombre.
 
 El menú de contexto de cada servidor permite habilitarlo o deshabilitarlo (escribe o cambia `disabled`) y eliminarlo con confirmación. Ambos cambios se aplican directamente sobre `mcp.servers` conservando comentarios y comas finales, porque el CLI de Opencode solo expone `list`, `add`, `auth` y `logout`. Si el servidor no se puede localizar en el archivo, se muestra un error en lugar de reescribir la configuración. La barra de título de `MCP SERVERS` incluye *Deshabilitar todos* y *Habilitar todos* (aplican el cambio a cada servidor conservando el JSONC), y cada fila muestra un icono en línea para deshabilitar si está activo o habilitar si está deshabilitado.
 

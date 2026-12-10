@@ -4,19 +4,13 @@ import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { discoverSkills } from './discovery';
 import {
-  McpServerInput,
-  buildMcpServerConfig,
   createMcpConfigSkeleton,
-  createMcpConfigWithServer,
   discoverMcpServers,
   getGlobalMcpConfigCandidates,
   getGlobalMcpConfigDirectory,
   getWorkspaceMcpConfigCandidates,
-  parseJsonc,
-  readConfiguredServerNames,
   removeMcpServer,
   setMcpServerDisabled,
-  upsertMcpServer,
 } from './mcp';
 import { SectionTreeDataProvider, SkillsModelStore, SortMode, TreeNode } from './tree';
 import { McpServer, ProblemSeverity, SkillsModel } from './types';
@@ -101,7 +95,7 @@ export function activate(context: vscode.ExtensionContext): void {
       store.current;
     const totalSkills = localSkills.length + globalSkills.length;
 
-    statusBar.text = `$(symbol-method) ${totalSkills}  $(file) ${agentsFiles.length}  $(database) ${mcpServers.length}`;
+    statusBar.text = `$(symbol-method) ${totalSkills}  $(file) ${agentsFiles.length}  $(mcp) ${mcpServers.length}`;
 
     const tooltip = new vscode.MarkdownString();
     tooltip.appendMarkdown('**Opencode Visualizer**\n\n');
@@ -152,7 +146,6 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     vscode.commands.registerCommand('opencodeVisualizer.refresh', () => store.refresh()),
     vscode.commands.registerCommand('opencodeVisualizer.openMcpConfig', () => openMcpConfig(log)),
-    vscode.commands.registerCommand('opencodeVisualizer.addMcpServer', () => addMcpServer(store, log)),
     vscode.commands.registerCommand('opencodeVisualizer.disableMcpServer', (node?: TreeNode) =>
       changeMcpServerDisabled(store, log, node, true),
     ),
@@ -948,7 +941,6 @@ async function showMenu(store: SkillsModelStore): Promise<void> {
     { label: '$(terminal) Abrir Opencode', run: 'opencodeVisualizer.launchOpenCode' },
     { label: '$(history) Reanudar última sesión', run: 'opencodeVisualizer.resumeOpenCode' },
     { label: '$(plug) Open MCP Config', run: 'opencodeVisualizer.openMcpConfig' },
-    { label: '$(add) Añadir servidor MCP', run: 'opencodeVisualizer.addMcpServer' },
     { label: '$(circle-slash) Deshabilitar todos los MCP', run: 'opencodeVisualizer.disableAllMcpServers' },
     { label: '$(check) Habilitar todos los MCP', run: 'opencodeVisualizer.enableAllMcpServers' },
     { label: '$(add) Crear skill', run: 'opencodeVisualizer.createSkill' },
@@ -1044,281 +1036,6 @@ async function openMcpConfig(log: vscode.OutputChannel): Promise<void> {
   } catch (error) {
     log.appendLine(`No se pudo abrir la configuración MCP ${target}: ${String(error)}`);
     void vscode.window.showErrorMessage('No se pudo abrir la configuración de MCP.');
-  }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function parseCommandLine(input: string): string[] {
-  const tokens: string[] = [];
-  let current = '';
-  let quote: '"' | "'" | undefined;
-  let started = false;
-
-  const push = (): void => {
-    if (started) {
-      tokens.push(current);
-      current = '';
-      started = false;
-    }
-  };
-
-  for (let index = 0; index < input.length; index += 1) {
-    const char = input[index];
-
-    if (quote) {
-      if (char === quote) {
-        quote = undefined;
-      } else if (char === '\\' && quote === '"' && index + 1 < input.length) {
-        current += input[index + 1];
-        index += 1;
-      } else {
-        current += char;
-      }
-      started = true;
-      continue;
-    }
-
-    if (char === '"' || char === "'") {
-      quote = char;
-      started = true;
-      continue;
-    }
-
-    if (/\s/.test(char)) {
-      push();
-      continue;
-    }
-
-    current += char;
-    started = true;
-  }
-
-  push();
-  return tokens;
-}
-
-function parsePairs(input: string, separator: string): Record<string, string> {
-  const result: Record<string, string> = {};
-  for (const part of input.split(',').map((item) => item.trim()).filter(Boolean)) {
-    const index = part.indexOf(separator);
-    if (index <= 0) {
-      continue;
-    }
-    const key = part.slice(0, index).trim();
-    if (key.length > 0) {
-      result[key] = part.slice(index + 1).trim();
-    }
-  }
-  return result;
-}
-
-function validatePairs(input: string, separator: string, item: string): string | undefined {
-  if (input.trim().length === 0) {
-    return undefined;
-  }
-  for (const part of input.split(',').map((value) => value.trim()).filter(Boolean)) {
-    const index = part.indexOf(separator);
-    if (index <= 0 || part.slice(index + 1).trim().length === 0) {
-      return `Cada ${item} debe tener la forma CLAVE${separator}valor.`;
-    }
-  }
-  return undefined;
-}
-
-function validateMcpName(value: string, existing: Set<string>): string | undefined {
-  const trimmed = value.trim();
-  if (trimmed.length === 0) {
-    return 'Indica un nombre.';
-  }
-  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(trimmed)) {
-    return 'Usa letras, números, punto, guion o guion bajo; no puede empezar por punto.';
-  }
-  if (existing.has(trimmed)) {
-    return 'Ya existe un servidor con ese nombre en este archivo.';
-  }
-  return undefined;
-}
-
-function validateMcpUrl(value: string): string | undefined {
-  const trimmed = value.trim();
-  if (trimmed.length === 0) {
-    return 'Indica una URL.';
-  }
-  if (!/^https?:\/\/\S+$/i.test(trimmed)) {
-    return 'Usa una URL absoluta con http o https, por ejemplo https://mcp.example.com/mcp.';
-  }
-  return undefined;
-}
-
-async function addMcpServer(store: SkillsModelStore, log: vscode.OutputChannel): Promise<void> {
-  const target = await pickMcpConfigTarget('Añadir servidor MCP', '¿Dónde registro el servidor?');
-  if (!target) {
-    return;
-  }
-
-  if (fs.existsSync(target)) {
-    const raw = await fs.promises.readFile(target, 'utf8');
-    try {
-      const parsed: unknown = parseJsonc(raw);
-      if (!isRecord(parsed)) {
-        throw new Error('La configuración no es un objeto JSON.');
-      }
-      const mcp = parsed.mcp;
-      if (mcp !== undefined && !isRecord(mcp)) {
-        throw new Error('La sección mcp no es un objeto.');
-      }
-      const servers = isRecord(mcp) ? mcp.servers : undefined;
-      if (servers !== undefined && !isRecord(servers)) {
-        throw new Error('La sección mcp.servers no es un objeto.');
-      }
-    } catch (error) {
-      log.appendLine(`Configuración MCP inválida ${target}: ${String(error)}`);
-      const action = await vscode.window.showErrorMessage(
-        'El archivo de configuración tiene JSON inválido. Corrígelo antes de añadir el servidor.',
-        'Abrir archivo',
-      );
-      if (action) {
-        await vscode.window.showTextDocument(vscode.Uri.file(target), { preview: false });
-      }
-      return;
-    }
-  }
-
-  const typeChoices: Array<vscode.QuickPickItem & { value: 'local' | 'remote' }> = [
-    { label: 'Local', description: 'Comando que Opencode ejecuta por stdio', value: 'local' },
-    { label: 'Remoto', description: 'URL HTTP de un servidor MCP', value: 'remote' },
-  ];
-  const typeChoice = await vscode.window.showQuickPick(typeChoices, {
-    title: 'Añadir servidor MCP',
-    placeHolder: 'Tipo de servidor',
-  });
-  if (!typeChoice) {
-    return;
-  }
-
-  const existingNames = new Set(await readConfiguredServerNames(target));
-  const name = await vscode.window.showInputBox({
-    title: 'Añadir servidor MCP',
-    prompt: 'Nombre único del servidor',
-    placeHolder: 'mi-servidor',
-    ignoreFocusOut: true,
-    validateInput: (value) => validateMcpName(value, existingNames),
-  });
-  if (!name) {
-    return;
-  }
-  const serverName = name.trim();
-  const input: McpServerInput = { type: typeChoice.value };
-
-  if (typeChoice.value === 'local') {
-    const commandLine = await vscode.window.showInputBox({
-      title: 'Añadir servidor MCP',
-      prompt: 'Comando que inicia el servidor local',
-      placeHolder: 'npx -y @modelcontextprotocol/server-filesystem .',
-      ignoreFocusOut: true,
-      validateInput: (value) => (value.trim().length === 0 ? 'Indica un comando.' : undefined),
-    });
-    if (commandLine === undefined) {
-      return;
-    }
-
-    const command = parseCommandLine(commandLine);
-    if (command.length === 0) {
-      void vscode.window.showErrorMessage('El comando no es válido.');
-      return;
-    }
-    input.command = command;
-
-    const environmentRaw = await vscode.window.showInputBox({
-      title: 'Añadir servidor MCP',
-      prompt: 'Variables de entorno (CLAVE=valor, separadas por coma). Opcional.',
-      placeHolder: 'LOG_LEVEL=info, API_KEY={env:API_KEY}',
-      ignoreFocusOut: true,
-      validateInput: (value) => validatePairs(value, '=', 'variable'),
-    });
-    if (environmentRaw === undefined) {
-      return;
-    }
-    const environment = parsePairs(environmentRaw, '=');
-    if (Object.keys(environment).length > 0) {
-      input.environment = environment;
-    }
-  } else {
-    const url = await vscode.window.showInputBox({
-      title: 'Añadir servidor MCP',
-      prompt: 'URL absoluta del servidor remoto',
-      placeHolder: 'https://mcp.example.com/mcp',
-      ignoreFocusOut: true,
-      validateInput: validateMcpUrl,
-    });
-    if (!url) {
-      return;
-    }
-    input.url = url.trim();
-
-    const headersRaw = await vscode.window.showInputBox({
-      title: 'Añadir servidor MCP',
-      prompt: 'Headers HTTP (Clave: valor, separados por coma). Opcional.',
-      placeHolder: 'Authorization: Bearer {env:API_KEY}',
-      ignoreFocusOut: true,
-      validateInput: (value) => validatePairs(value, ':', 'header'),
-    });
-    if (headersRaw === undefined) {
-      return;
-    }
-    const headers = parsePairs(headersRaw, ':');
-    if (Object.keys(headers).length > 0) {
-      input.headers = headers;
-    }
-  }
-
-  const value = buildMcpServerConfig(input);
-
-  try {
-    await fs.promises.mkdir(path.dirname(target), { recursive: true });
-    const raw = fs.existsSync(target) ? await fs.promises.readFile(target, 'utf8') : undefined;
-
-    let output: string;
-    let lostComments = false;
-
-    if (raw === undefined) {
-      output = createMcpConfigWithServer(serverName, value);
-    } else {
-      const inserted = upsertMcpServer(raw, serverName, value);
-      if (inserted !== undefined) {
-        output = inserted;
-      } else {
-        const parsed = parseJsonc(raw);
-        if (!isRecord(parsed)) {
-          throw new Error('La configuración no es un objeto JSON.');
-        }
-        const mcp = isRecord(parsed.mcp) ? parsed.mcp : {};
-        const servers = isRecord(mcp.servers) ? mcp.servers : {};
-        mcp.servers = { ...servers, [serverName]: value };
-        parsed.mcp = mcp;
-        output = `${JSON.stringify(parsed, null, 2)}\n`;
-        lostComments = true;
-      }
-    }
-
-    await fs.promises.writeFile(target, output, 'utf8');
-    log.appendLine(`Servidor MCP añadido: ${serverName} en ${target}`);
-    await store.refresh();
-    await vscode.window.showTextDocument(vscode.Uri.file(target), { preview: false });
-    void vscode.window.showInformationMessage(
-      `Servidor MCP "${serverName}" añadido en ${homeRelative(target)}.`,
-    );
-    if (lostComments) {
-      void vscode.window.showWarningMessage(
-        'La configuración se reescribió y se perdieron los comentarios del archivo.',
-      );
-    }
-  } catch (error) {
-    log.appendLine(`No se pudo añadir el servidor MCP ${serverName} en ${target}: ${String(error)}`);
-    void vscode.window.showErrorMessage('No se pudo añadir el servidor MCP.');
   }
 }
 

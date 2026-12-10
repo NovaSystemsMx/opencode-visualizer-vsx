@@ -15,7 +15,6 @@ Backlog de ideas para que `opencode-visualizer-vsx` sea la extensión no oficial
 - [x] Vista `AGENT STEERING` con los `AGENTS.md` con contenido.
 - [x] Vista `MCP SERVERS` con lectura de `mcp.servers` en `opencode.json(c)`.
 - [x] Botón `Open MCP Config` con creación del archivo si no existe.
-- [x] Asistente `Añadir servidor MCP` para servidores `local` o `remote`.
 - [x] Botón `Abrir Opencode` en las vistas y en la barra del editor, con terminal en `ViewColumn.Beside`.
 - [x] Barra de estado, filtro, orden, favoritos, acciones de contexto y diagnósticos.
 
@@ -45,11 +44,6 @@ Backlog de ideas para que `opencode-visualizer-vsx` sea la extensión no oficial
 
 ## MCP
 
-- [x] Asistente `Add MCP Server` (`M`).
-  - Tipo `local` o `remote`, nombre, comando o URL, variables de entorno o headers opcionales.
-  - Escribe en el archivo de configuración existente de mayor precedencia y usa el `opencode.json` del scope si no hay ninguno.
-  - Conserva comentarios y comas finales cuando existe `mcp.servers`; si no, reescribe el JSON y avisa.
-  - No sobrescribe un servidor con el mismo nombre.
 - [x] Activar y desactivar con `disabled: true` desde el árbol (`M`).
 - [x] Eliminar un servidor desde el árbol (`M`).
 - [x] Mostrar errores de configuración por archivo en el árbol (`S`).

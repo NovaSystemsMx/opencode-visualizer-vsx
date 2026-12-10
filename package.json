@@ -74,11 +74,6 @@
         "icon": "$(plug)"
       },
       {
-        "command": "opencodeVisualizer.addMcpServer",
-        "title": "Añadir servidor MCP",
-        "icon": "$(add)"
-      },
-      {
         "command": "opencodeVisualizer.disableMcpServer",
         "title": "Deshabilitar servidor MCP",
         "icon": "$(circle-slash)"
@@ -255,11 +250,6 @@
         },
         {
           "command": "opencodeVisualizer.openMcpConfig",
-          "when": "view == opencodeVisualizer.mcp",
-          "group": "navigation"
-        },
-        {
-          "command": "opencodeVisualizer.addMcpServer",
           "when": "view == opencodeVisualizer.mcp",
           "group": "navigation"
         },

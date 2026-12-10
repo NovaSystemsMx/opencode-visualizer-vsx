@@ -356,9 +356,9 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
     const item = new vscode.TreeItem(server.name, vscode.TreeItemCollapsibleState.None);
 
     item.id = `mcp:${server.scope}:${server.name}`;
-    item.description = server.disabled ? `${server.type} (disabled)` : server.type;
+    item.description = server.disabled ? `${server.type} (deshabilitado)` : server.type;
     item.contextValue = server.disabled ? 'opencodeMcpServerDisabled' : 'opencodeMcpServer';
-    item.iconPath = new vscode.ThemeIcon('database');
+    item.iconPath = new vscode.ThemeIcon('mcp');
     item.tooltip = this.createMcpTooltip(server);
     item.command = {
       command: 'opencodeVisualizer.openFile',
@@ -389,7 +389,8 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
     const item = new vscode.TreeItem('AGENTS.md', vscode.TreeItemCollapsibleState.None);
 
     item.id = `agents:${file.filePath}`;
-    item.description = file.scope === 'global' ? 'global' : file.label;
+    item.description =
+      file.scope === 'global' ? undefined : file.label === 'workspace' ? undefined : file.label;
     item.contextValue = 'opencodeAgents';
     item.iconPath = new vscode.ThemeIcon('file');
     item.tooltip = new vscode.MarkdownString(`\`${file.filePath}\``);

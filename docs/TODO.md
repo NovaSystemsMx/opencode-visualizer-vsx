@@ -17,6 +17,7 @@ Backlog de ideas para que `opencode-visualizer-vsx` sea la extensión no oficial
 - [x] Botón `Open MCP Config` con creación del archivo si no existe.
 - [x] Botón `Abrir Opencode` en las vistas y en la barra del editor, con terminal en `ViewColumn.Beside`.
 - [x] Barra de estado, filtro, orden, favoritos, acciones de contexto y diagnósticos.
+- [x] Vistas `PROVIDERS` y `PERMISSIONS` sobre la configuración de Opencode.
 
 ## Prioridad alta
 
@@ -55,7 +56,10 @@ Backlog de ideas para que `opencode-visualizer-vsx` sea la extensión no oficial
 
 - [ ] `COMMANDS`: comandos de `.opencode/command/*.md` y los del `opencode.json` (`M`).
 - [ ] `AGENTS`: subagentes de `.opencode/agent/*.md` (`M`).
-- [ ] `PROVIDERS` o `PERMISSIONS`: lectura de `opencode.json` (`L`).
+- [x] `PROVIDERS` y `PERMISSIONS`: lectura de `providers` y `permissions` de `opencode.json(c)` (`L`).
+  - `PROVIDERS` muestra los providers por id con sus modelos desplegables, paquete y `baseURL` en el tooltip.
+  - `PERMISSIONS` lista las reglas en orden de precedencia, sin reordenar, con `allow`/`deny`/`ask` visible.
+  - Solo lectura; cada nodo abre el archivo de configuración. Los providers se fusionan como Opencode.
 
 ## Productividad
 

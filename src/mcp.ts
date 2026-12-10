@@ -59,6 +59,8 @@ export function getMcpConfigFiles(workspaceFolders: string[]): McpConfigFile[] {
   for (const folder of workspaceFolders) {
     for (const name of CONFIG_FILE_NAMES) {
       add(path.join(folder, name), 'workspace');
+    }
+    for (const name of CONFIG_FILE_NAMES) {
       add(path.join(folder, '.opencode', name), 'workspace');
     }
   }

@@ -372,5 +372,16 @@ export async function discoverSkills(options: DiscoveryOptions): Promise<SkillsM
     discoverAgentsFiles(options.workspaceFolders, problems),
   ]);
 
-  return { globalSkills, localSkills, agentsFiles, mcpServers: [], mcpIssues: [], problems };
+  return {
+    globalSkills,
+    localSkills,
+    agentsFiles,
+    mcpServers: [],
+    mcpIssues: [],
+    providers: [],
+    providerIssues: [],
+    permissions: [],
+    permissionIssues: [],
+    problems,
+  };
 }

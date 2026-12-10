@@ -43,12 +43,43 @@ export interface McpServer {
   mtimeMs?: number;
 }
 
-export interface McpConfigIssue {
+export interface ConfigIssue {
   filePath: string;
   fileName: string;
   scope: McpScope;
   severity: ProblemSeverity;
   message: string;
+}
+
+export type McpConfigIssue = ConfigIssue;
+
+export interface ProviderModel {
+  id: string;
+  name?: string;
+  modelID?: string;
+  disabled?: boolean;
+}
+
+export interface ProviderEntry {
+  id: string;
+  scope: McpScope;
+  name?: string;
+  packageName?: string;
+  baseURL?: string;
+  models: ProviderModel[];
+  filePath: string;
+  configLabel: string;
+  mtimeMs?: number;
+}
+
+export interface PermissionRule {
+  scope: McpScope;
+  action: string;
+  resource: string;
+  effect: string;
+  index: number;
+  filePath: string;
+  configLabel: string;
 }
 
 export type ProblemSeverity = 'error' | 'warning' | 'info';
@@ -65,6 +96,10 @@ export interface SkillsModel {
   agentsFiles: AgentsFile[];
   mcpServers: McpServer[];
   mcpIssues: McpConfigIssue[];
+  providers: ProviderEntry[];
+  providerIssues: ConfigIssue[];
+  permissions: PermissionRule[];
+  permissionIssues: ConfigIssue[];
   defaultModel?: string;
   defaultAgent?: string;
   problems: Problem[];

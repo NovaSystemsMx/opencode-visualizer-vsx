@@ -1,7 +1,17 @@
 import * as vscode from 'vscode';
-import { AgentsFile, McpConfigIssue, McpServer, SkillEntry, SkillsModel } from './types';
+import {
+  AgentsFile,
+  ConfigIssue,
+  McpConfigIssue,
+  McpServer,
+  PermissionRule,
+  ProviderEntry,
+  ProviderModel,
+  SkillEntry,
+  SkillsModel,
+} from './types';
 
-export type SectionId = 'skills' | 'agents' | 'mcp';
+export type SectionId = 'skills' | 'agents' | 'mcp' | 'providers' | 'permissions';
 
 export type SortMode = 'name' | 'path' | 'modified';
 
@@ -34,7 +44,37 @@ interface McpIssueNode {
   issue: McpConfigIssue;
 }
 
-export type TreeNode = ScopeNode | SkillNode | AgentsNode | McpNode | McpIssueNode;
+interface ProviderNode {
+  kind: 'provider';
+  provider: ProviderEntry;
+}
+
+interface ProviderModelNode {
+  kind: 'providerModel';
+  provider: ProviderEntry;
+  model: ProviderModel;
+}
+
+interface PermissionNode {
+  kind: 'permission';
+  rule: PermissionRule;
+}
+
+interface ConfigIssueNode {
+  kind: 'configIssue';
+  issue: ConfigIssue;
+}
+
+export type TreeNode =
+  | ScopeNode
+  | SkillNode
+  | AgentsNode
+  | McpNode
+  | McpIssueNode
+  | ProviderNode
+  | ProviderModelNode
+  | PermissionNode
+  | ConfigIssueNode;
 
 const EMPTY_MODEL: SkillsModel = {
   globalSkills: [],
@@ -42,6 +82,10 @@ const EMPTY_MODEL: SkillsModel = {
   agentsFiles: [],
   mcpServers: [],
   mcpIssues: [],
+  providers: [],
+  providerIssues: [],
+  permissions: [],
+  permissionIssues: [],
   problems: [],
 };
 
@@ -172,6 +216,56 @@ export class SkillsModelStore {
       );
   }
 
+  getProviders(scope: 'global' | 'workspace'): ProviderEntry[] {
+    return this.model.providers
+      .filter(
+        (provider) =>
+          provider.scope === scope &&
+          (this.matches(
+            provider.id,
+            provider.name,
+            provider.packageName,
+            provider.baseURL,
+            provider.configLabel,
+          ) ||
+            provider.models.some((model) => this.matches(model.id, model.name, model.modelID))),
+      )
+      .sort((left, right) => (left.name ?? left.id).localeCompare(right.name ?? right.id));
+  }
+
+  getProviderModels(provider: ProviderEntry): ProviderModel[] {
+    if (this.filterText.length === 0) {
+      return provider.models;
+    }
+    return provider.models.filter((model) => this.matches(model.id, model.name, model.modelID));
+  }
+
+  getProviderIssues(scope: 'global' | 'workspace'): ConfigIssue[] {
+    return this.sortIssues(
+      this.model.providerIssues.filter(
+        (issue) => issue.scope === scope && this.matches(issue.fileName, issue.message, issue.filePath),
+      ),
+    );
+  }
+
+  getPermissions(scope: 'global' | 'workspace'): PermissionRule[] {
+    // El orden importa (gana la última regla que coincide), así que se conserva
+    // el orden de descubrimiento: directo antes que .opencode.
+    return this.model.permissions.filter(
+      (rule) =>
+        rule.scope === scope &&
+        this.matches(rule.action, rule.resource, rule.effect, rule.configLabel),
+    );
+  }
+
+  getPermissionIssues(scope: 'global' | 'workspace'): ConfigIssue[] {
+    return this.sortIssues(
+      this.model.permissionIssues.filter(
+        (issue) => issue.scope === scope && this.matches(issue.fileName, issue.message, issue.filePath),
+      ),
+    );
+  }
+
   async refresh(): Promise<void> {
     if (this.refreshing) {
       return;
@@ -194,6 +288,13 @@ export class SkillsModelStore {
     }
     const needle = this.filterText.toLowerCase();
     return values.some((value) => value !== undefined && value.toLowerCase().includes(needle));
+  }
+
+  private sortIssues(issues: ConfigIssue[]): ConfigIssue[] {
+    return issues.sort(
+      (left, right) =>
+        left.fileName.localeCompare(right.fileName) || left.message.localeCompare(right.message),
+    );
   }
 
   private compareSkills(left: SkillEntry, right: SkillEntry): number {
@@ -231,6 +332,12 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
       return scopes.filter((scope) => this.countFor(scope.id) > 0);
     }
 
+    if (element.kind === 'provider') {
+      return this.store
+        .getProviderModels(element.provider)
+        .map((model): TreeNode => ({ kind: 'providerModel', provider: element.provider, model }));
+    }
+
     if (element.kind !== 'scope') {
       return [];
     }
@@ -251,6 +358,28 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
       return [...issues, ...servers];
     }
 
+    if (this.section === 'providers') {
+      const scope = element.id === 'workspace' ? 'workspace' : 'global';
+      const issues = this.store
+        .getProviderIssues(scope)
+        .map((issue): TreeNode => ({ kind: 'configIssue', issue }));
+      const providers = this.store
+        .getProviders(scope)
+        .map((provider): TreeNode => ({ kind: 'provider', provider }));
+      return [...issues, ...providers];
+    }
+
+    if (this.section === 'permissions') {
+      const scope = element.id === 'workspace' ? 'workspace' : 'global';
+      const issues = this.store
+        .getPermissionIssues(scope)
+        .map((issue): TreeNode => ({ kind: 'configIssue', issue }));
+      const rules = this.store
+        .getPermissions(scope)
+        .map((rule): TreeNode => ({ kind: 'permission', rule }));
+      return [...issues, ...rules];
+    }
+
     const scope = element.id === 'global' ? 'global' : 'project';
     return this.store.getAgents(scope).map((file) => ({ kind: 'agents', file }));
   }
@@ -268,6 +397,18 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
     if (element.kind === 'mcpIssue') {
       return this.createMcpIssueItem(element.issue);
     }
+    if (element.kind === 'provider') {
+      return this.createProviderItem(element.provider);
+    }
+    if (element.kind === 'providerModel') {
+      return this.createProviderModelItem(element.provider, element.model);
+    }
+    if (element.kind === 'permission') {
+      return this.createPermissionItem(element.rule);
+    }
+    if (element.kind === 'configIssue') {
+      return this.createConfigIssueItem(element.issue);
+    }
     return this.createAgentsItem(element.file);
   }
 
@@ -279,6 +420,18 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
       return (
         this.store.getMcp(scope === 'workspace' ? 'workspace' : 'global').length +
         this.store.getMcpIssues(scope === 'workspace' ? 'workspace' : 'global').length
+      );
+    }
+    if (this.section === 'providers') {
+      return (
+        this.store.getProviders(scope === 'workspace' ? 'workspace' : 'global').length +
+        this.store.getProviderIssues(scope === 'workspace' ? 'workspace' : 'global').length
+      );
+    }
+    if (this.section === 'permissions') {
+      return (
+        this.store.getPermissions(scope === 'workspace' ? 'workspace' : 'global').length +
+        this.store.getPermissionIssues(scope === 'workspace' ? 'workspace' : 'global').length
       );
     }
     return this.store.getAgents(scope === 'global' ? 'global' : 'project').length;
@@ -383,6 +536,167 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
     tooltip.appendMarkdown(`\n\nConfiguración: \`${server.configLabel}\``);
 
     return tooltip;
+  }
+
+  private createProviderItem(provider: ProviderEntry): vscode.TreeItem {
+    const modelCount = provider.models.length;
+    const visibleModels = this.store.getProviderModels(provider).length;
+    const modelLabel = `${modelCount} ${modelCount === 1 ? 'modelo' : 'modelos'}`;
+    const displayName = provider.name && provider.name !== provider.id ? provider.name : undefined;
+    const item = new vscode.TreeItem(
+      provider.id,
+      visibleModels > 0
+        ? vscode.TreeItemCollapsibleState.Collapsed
+        : vscode.TreeItemCollapsibleState.None,
+    );
+
+    item.id = `provider:${provider.scope}:${provider.id}`;
+    item.description = displayName ? `${displayName} · ${modelLabel}` : modelLabel;
+    item.contextValue = 'opencodeProvider';
+    item.iconPath = new vscode.ThemeIcon('server');
+    item.tooltip = this.createProviderTooltip(provider);
+    item.command = {
+      command: 'opencodeVisualizer.openFile',
+      title: 'Abrir configuración',
+      arguments: [vscode.Uri.file(provider.filePath)],
+    };
+
+    return item;
+  }
+
+  private createProviderTooltip(provider: ProviderEntry): vscode.MarkdownString {
+    const tooltip = new vscode.MarkdownString();
+    tooltip.appendMarkdown(`**${provider.id}**`);
+
+    if (provider.name && provider.name !== provider.id) {
+      tooltip.appendMarkdown(`\n\n${provider.name}`);
+    }
+    if (provider.packageName) {
+      tooltip.appendMarkdown(`\n\nPaquete: \`${provider.packageName}\``);
+    }
+    if (provider.baseURL) {
+      tooltip.appendMarkdown(`\n\nEndpoint: \`${provider.baseURL}\``);
+    }
+
+    if (provider.models.length > 0) {
+      tooltip.appendMarkdown('\n\nModelos:');
+      for (const model of provider.models) {
+        const label = model.name ? `${model.name} (\`${model.id}\`)` : `\`${model.id}\``;
+        tooltip.appendMarkdown(`\n- ${label}${model.disabled ? ' (deshabilitado)' : ''}`);
+      }
+    } else {
+      tooltip.appendMarkdown('\n\nSin modelos propios: usa el catálogo del provider.');
+    }
+
+    tooltip.appendMarkdown(`\n\nConfiguración: \`${provider.configLabel}\``);
+
+    return tooltip;
+  }
+
+  private createProviderModelItem(
+    provider: ProviderEntry,
+    model: ProviderModel,
+  ): vscode.TreeItem {
+    const label = model.name ?? model.id;
+    const details: string[] = [];
+
+    if (model.name && model.name !== model.id) {
+      details.push(model.id);
+    }
+    if (model.modelID && model.modelID !== model.id) {
+      details.push(`modelID: ${model.modelID}`);
+    }
+    if (model.disabled) {
+      details.push('deshabilitado');
+    }
+
+    const item = new vscode.TreeItem(label, vscode.TreeItemCollapsibleState.None);
+    item.id = `providerModel:${provider.scope}:${provider.id}:${model.id}`;
+    item.description = details.length > 0 ? details.join(' · ') : undefined;
+    item.contextValue = 'opencodeProviderModel';
+    item.iconPath = new vscode.ThemeIcon(model.disabled ? 'circle-slash' : 'symbol-constant');
+    item.tooltip = this.createProviderModelTooltip(provider, model);
+    item.command = {
+      command: 'opencodeVisualizer.openFile',
+      title: 'Abrir configuración',
+      arguments: [vscode.Uri.file(provider.filePath)],
+    };
+
+    return item;
+  }
+
+  private createProviderModelTooltip(
+    provider: ProviderEntry,
+    model: ProviderModel,
+  ): vscode.MarkdownString {
+    const tooltip = new vscode.MarkdownString();
+    tooltip.appendMarkdown(`**${model.name ?? model.id}**\n\nModelo: \`${model.id}\``);
+
+    if (model.modelID && model.modelID !== model.id) {
+      tooltip.appendMarkdown(`\n\nmodelID: \`${model.modelID}\``);
+    }
+    if (model.disabled) {
+      tooltip.appendMarkdown('\n\nEstado: deshabilitado (`disabled: true`)');
+    }
+
+    tooltip.appendMarkdown(`\n\nProvider: \`${provider.id}\``);
+    tooltip.appendMarkdown(`\n\nConfiguración: \`${provider.configLabel}\``);
+
+    return tooltip;
+  }
+
+  private createPermissionItem(rule: PermissionRule): vscode.TreeItem {
+    const item = new vscode.TreeItem(rule.action, vscode.TreeItemCollapsibleState.None);
+
+    item.id = `permission:${rule.scope}:${rule.filePath}:${rule.index}`;
+    item.description = `${rule.resource} · ${rule.effect}`;
+    item.contextValue = 'opencodePermission';
+    item.iconPath = new vscode.ThemeIcon(
+      rule.effect === 'allow'
+        ? 'pass'
+        : rule.effect === 'deny'
+          ? 'error'
+          : rule.effect === 'ask'
+            ? 'question'
+            : 'symbol-event',
+    );
+    item.tooltip = this.createPermissionTooltip(rule);
+    item.command = {
+      command: 'opencodeVisualizer.openFile',
+      title: 'Abrir configuración',
+      arguments: [vscode.Uri.file(rule.filePath)],
+    };
+
+    return item;
+  }
+
+  private createPermissionTooltip(rule: PermissionRule): vscode.MarkdownString {
+    const tooltip = new vscode.MarkdownString();
+    tooltip.appendMarkdown(`**${rule.action}**\n\n`);
+    tooltip.appendCodeblock(`resource: ${rule.resource}\neffect: ${rule.effect}`, 'yaml');
+    tooltip.appendMarkdown(
+      `\n\nRegla ${rule.index + 1}. Gana la última regla que coincide, así que el orden importa.`,
+    );
+    tooltip.appendMarkdown(`\n\nConfiguración: \`${rule.configLabel}\``);
+
+    return tooltip;
+  }
+
+  private createConfigIssueItem(issue: ConfigIssue): vscode.TreeItem {
+    const item = new vscode.TreeItem(issue.fileName, vscode.TreeItemCollapsibleState.None);
+
+    item.id = `configIssue:${issue.scope}:${issue.filePath}:${issue.message}`;
+    item.description = issue.message;
+    item.contextValue = 'opencodeConfigIssue';
+    item.iconPath = new vscode.ThemeIcon(issue.severity === 'error' ? 'error' : 'warning');
+    item.tooltip = `${issue.filePath}\n${issue.message}`;
+    item.command = {
+      command: 'opencodeVisualizer.openFile',
+      title: 'Abrir configuración',
+      arguments: [vscode.Uri.file(issue.filePath)],
+    };
+
+    return item;
   }
 
   private createAgentsItem(file: AgentsFile): vscode.TreeItem {

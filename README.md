@@ -1,30 +1,34 @@
 # Opencode Visualizer
 
-Extensión para VS Code y forks compatibles con VSIX que lista las skills globales y locales de Opencode, los archivos `AGENTS.md` con contenido y los servidores MCP configurados.
+Extensión para VS Code y forks compatibles con VSIX que lista las skills globales y locales de Opencode, los archivos `AGENTS.md` con contenido, los servidores MCP, los providers y las reglas de permisos configurados.
 
 Nombre oficial del proyecto y del repositorio: `opencode-visualizer-vsx`.
 
 ## Características
 
-- Panel propio en la Activity Bar con cuatro vistas:
+- Panel propio en la Activity Bar con seis vistas:
   - `OPENCODE`: botones Abrir Opencode y Reanudar última sesión dentro de la vista (y en su cabecera).
   - `SKILLS`: dividida en `Workspace` y `Global`.
   - `AGENT STEERING`: dividida en `Workspace` y `Global`.
   - `MCP SERVERS`: dividida en `Workspace` y `Global`.
+  - `PROVIDERS`: dividida en `Workspace` y `Global`, con los modelos de cada provider desplegables.
+  - `PERMISSIONS`: dividida en `Workspace` y `Global`, con las reglas en el orden en que se aplican.
   Los subgrupos sin elementos no se muestran.
 - Skills globales de `~/.config/opencode/skills` y rutas de compatibilidad.
 - Skills locales de `.opencode/skills` del workspace y sus directorios superiores.
 - Archivos de steering (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CURSOR.md`, `KIRO.md`, `.cursorrules`, copilot-instructions) de proyecto que existan y no estén vacíos, más el `AGENTS.md` global.
 - Servidores MCP declarados en `mcp.servers` de `opencode.json` o `opencode.jsonc`.
+- Providers declarados en `providers`, con sus modelos, endpoint y paquete; cada provider se despliega para ver sus modelos.
+- Reglas de `permissions` en orden, con el efecto `allow`, `deny` o `ask` visible en cada fila.
 - Botón `Open MCP Config` para abrir el archivo de configuración y dar de alta servidores MCP.
 - Acciones para habilitar, deshabilitar y eliminar servidores MCP desde el árbol.
 - Vista `OPENCODE` (primera) con botones anchos estilo Kiro para abrir Opencode o reanudar la última sesión, y sus iconos equivalentes van en la barra del editor: Abrir reutiliza la terminal `opencode` o crea una en el área del editor y ejecuta `opencode`; Reanudar abre una terminal nueva con `opencode --continue`.
 - `Ctrl+Alt+K` inserta `@ruta` del archivo o de la selección en la terminal activa de Opencode.
 - `Ctrl+Escape` abre Opencode y `Ctrl+Shift+Escape` abre una terminal nueva.
 - Botón de creación en `SKILLS` y `AGENT STEERING`: genera una skill o un `AGENTS.md` desde plantilla, en el workspace o global, con plantillas de steering para producto, tecnología y estructura.
-- Barra de estado con los conteos de skills, `AGENTS.md` y servidores MCP; al pulsarla se abre un menú rápido de acciones.
+- Barra de estado con los conteos de skills, `AGENTS.md` y servidores MCP, y el detalle de providers y reglas de permisos en el tooltip; al pulsarla se abre un menú rápido de acciones.
 - Tooltip de la barra de estado con el modelo (`model`) y el agente (`default_agent`) por defecto de Opencode.
-- Filtro y orden (nombre, ruta o fecha) compartidos por las tres vistas, y favoritos persistentes.
+- Filtro compartido por las vistas de árbol y orden de skills por nombre, ruta o fecha, con favoritos persistentes.
 - Acciones de contexto en los nodos: revelar en el explorador, copiar ID y copiar ruta.
 - Diagnósticos en el panel de problemas para IDs duplicados, frontmatter inválido, JSON inválido y archivos vacíos.
 - Soporta skills planas (`skills/<id>.md`) y en directorio (`skills/<id>/SKILL.md`).
@@ -40,7 +44,7 @@ Nombre oficial del proyecto y del repositorio: `opencode-visualizer-vsx`.
 | Global | `~/.config/opencode/skills`, `~/.claude/skills`, `~/.agents/skills` |
 | Local | `.opencode/skills`, `.claude/skills`, `.agents/skills` desde el workspace hacia la raíz |
 | Instrucciones | `AGENTS.md`/`CLAUDE.md`/`GEMINI.md`/`CURSOR.md`/`KIRO.md`/`.cursorrules` desde el workspace hacia la raíz, `copilot-instructions.md` en `.github/` y `~/.config/opencode/AGENTS.md` global |
-| MCP | `~/.config/opencode/opencode.json(c)`, `opencode.json(c)` y `.opencode/opencode.json(c)` del workspace |
+| Configuración | `~/.config/opencode/opencode.json(c)`, `opencode.json(c)` y `.opencode/opencode.json(c)` del workspace (MCP, providers y permisos) |
 
 Las rutas de compatibilidad se pueden desactivar con `opencodeVisualizer.includeCompatibilitySkills`.
 
@@ -77,10 +81,44 @@ El menú de contexto de cada servidor permite habilitarlo o deshabilitarlo (escr
 
 Si un archivo de configuración tiene JSON inválido, `mcp.servers` no es un objeto o una entrada de servidor no es válida, la vista muestra un nodo de error o aviso dentro del scope correspondiente. La etiqueta es el nombre del archivo, la descripción el mensaje y el tooltip la ruta completa; al pulsarlo se abre el archivo. Los mismos problemas aparecen en el panel Problemas.
 
+## Providers y permisos
+
+Las vistas `PROVIDERS` y `PERMISSIONS` leen los bloques `providers` y `permissions` de los mismos archivos `opencode.json(c)` que MCP, de solo lectura. Al pulsar cualquier nodo se abre el archivo de configuración.
+
+`PROVIDERS` muestra cada provider con sus modelos desplegables, el paquete y el `baseURL` en el tooltip. Los bloques definidos en varios archivos se fusionan como hace Opencode: el provider conserva los campos del archivo de menor precedencia y el modelo se sobrescribe campo a campo.
+
+```jsonc
+{
+  "providers": {
+    "acme": {
+      "name": "Acme",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": { "baseURL": "https://llm.acme.example/v1" },
+      "models": {
+        "qwen3-coder": { "name": "Qwen 3 Coder" },
+      },
+    },
+  },
+}
+```
+
+`PERMISSIONS` muestra las reglas en el orden en que se aplican, sin reordenarlas, porque gana la última regla que coincide. Cada fila indica el efecto con su icono (`allow`, `deny` o `ask`) y el recurso a la derecha.
+
+```jsonc
+{
+  "permissions": [
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "git push *", "effect": "deny" },
+  ],
+}
+```
+
+La precedencia de archivos es la de Opencode: primero los globales, después el `opencode.json(c)` directo del workspace y por último `.opencode/opencode.json(c)`; dentro de cada ubicación, `opencode.jsonc` prevalece sobre `opencode.json`. Si el JSON es inválido o los bloques tienen una forma incorrecta, la vista muestra un nodo de error o aviso con acceso al archivo.
+
 ## Productividad
 
-- Barra de estado con los conteos de skills, `AGENTS.md` y MCP. Al pulsarla se abre un menú rápido con filtrar, ordenar, refrescar, abrir Opencode, configurar MCP y crear skill o `AGENTS.md`.
-- Filtro compartido por las tres vistas (`Opencode: Filtrar`); se quita con `Opencode: Limpiar filtro`.
+- Barra de estado con los conteos de skills, `AGENTS.md` y MCP, y el detalle de providers y reglas de permisos en el tooltip. Al pulsarla se abre un menú rápido con filtrar, ordenar, refrescar, abrir Opencode, configurar MCP y crear skill o `AGENTS.md`.
+- Filtro compartido por las vistas de árbol (`Opencode: Filtrar`); se quita con `Opencode: Limpiar filtro`.
 - Orden de skills por nombre, ruta o fecha de modificación (`Opencode: Ordenar skills`). Los favoritos siempre aparecen primero.
 - Favoritos por skill con el icono de estrella; se guardan en el estado global del editor.
 - Acciones de contexto en cada nodo: revelar en el explorador, copiar ID y copiar ruta.

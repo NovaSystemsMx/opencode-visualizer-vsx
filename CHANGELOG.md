@@ -6,6 +6,16 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Añadido
+
+- Vista `PROVIDERS` con los providers de `opencode.json(c)` por scope, sus modelos desplegables y el paquete y `baseURL` en el tooltip; los providers se fusionan por id como hace Opencode.
+- Vista `PERMISSIONS` con las reglas de `permissions` en orden de precedencia, el recurso y el efecto (`allow`/`deny`/`ask`) visibles en cada fila.
+- Los providers y las reglas de permisos se cuentan en el tooltip de la barra de estado y responden al filtro compartido.
+
+### Corregido
+
+- La precedencia de archivos de configuración ahora es la de Opencode: `opencode.json(c)` directo antes que `.opencode/opencode.json(c)`, y `opencode.jsonc` antes que `opencode.json`; afecta a MCP, providers y permisos.
+
 ## [0.2.9] - 2026-12-09
 
 ### Cambiado

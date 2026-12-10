@@ -13,11 +13,14 @@ import {
   setMcpServerDisabled,
 } from './mcp';
 import { SectionTreeDataProvider, SkillsModelStore, SortMode, TreeNode } from './tree';
+import { discoverProvidersAndPermissions } from './providers';
 import { McpServer, ProblemSeverity, SkillsModel } from './types';
 
 const SKILLS_VIEW_ID = 'opencodeVisualizer.skills';
 const AGENTS_VIEW_ID = 'opencodeVisualizer.agents';
 const MCP_VIEW_ID = 'opencodeVisualizer.mcp';
+const PROVIDERS_VIEW_ID = 'opencodeVisualizer.providers';
+const PERMISSIONS_VIEW_ID = 'opencodeVisualizer.permissions';
 const OPENCODE_VIEW_ID = 'opencodeVisualizer.opencode';
 const CONFIGURATION_KEY = 'opencodeVisualizer.includeCompatibilitySkills';
 const OPENCODE_TERMINAL_NAME = 'opencode';
@@ -51,7 +54,22 @@ export function activate(context: vscode.ExtensionContext): void {
     treeDataProvider: new SectionTreeDataProvider('mcp', store),
     showCollapseAll: true,
   });
-  context.subscriptions.push(...(opencodeView ? [opencodeView] : []), skillsView, agentsView, mcpView);
+  const providersView = vscode.window.createTreeView(PROVIDERS_VIEW_ID, {
+    treeDataProvider: new SectionTreeDataProvider('providers', store),
+    showCollapseAll: true,
+  });
+  const permissionsView = vscode.window.createTreeView(PERMISSIONS_VIEW_ID, {
+    treeDataProvider: new SectionTreeDataProvider('permissions', store),
+    showCollapseAll: true,
+  });
+  context.subscriptions.push(
+    ...(opencodeView ? [opencodeView] : []),
+    skillsView,
+    agentsView,
+    mcpView,
+    providersView,
+    permissionsView,
+  );
 
   const statusBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
   statusBar.command = 'opencodeVisualizer.showMenu';
@@ -61,7 +79,8 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(diagnostics);
 
   const updateMessages = (): void => {
-    const { localSkills, globalSkills, agentsFiles, mcpServers } = store.current;
+    const { localSkills, globalSkills, agentsFiles, mcpServers, providers, permissions } =
+      store.current;
     const filtering = store.filter.length > 0;
 
     const totalSkills = localSkills.length + globalSkills.length;
@@ -88,11 +107,37 @@ export function activate(context: vscode.ExtensionContext): void {
         : filtering && visibleMcp === 0
           ? 'Ningún servidor MCP coincide con el filtro.'
           : undefined;
+
+    const visibleProviders =
+      store.getProviders('workspace').length + store.getProviders('global').length;
+    providersView.message =
+      providers.length === 0
+        ? 'No se encontraron providers configurados en opencode.json.'
+        : filtering && visibleProviders === 0
+          ? 'Ningún provider coincide con el filtro.'
+          : undefined;
+
+    const visiblePermissions =
+      store.getPermissions('workspace').length + store.getPermissions('global').length;
+    permissionsView.message =
+      permissions.length === 0
+        ? 'No se encontraron reglas de permisos en opencode.json.'
+        : filtering && visiblePermissions === 0
+          ? 'Ninguna regla de permisos coincide con el filtro.'
+          : undefined;
   };
 
   const updateStatusBar = (): void => {
-    const { localSkills, globalSkills, agentsFiles, mcpServers, defaultModel, defaultAgent } =
-      store.current;
+    const {
+      localSkills,
+      globalSkills,
+      agentsFiles,
+      mcpServers,
+      providers,
+      permissions,
+      defaultModel,
+      defaultAgent,
+    } = store.current;
     const totalSkills = localSkills.length + globalSkills.length;
 
     statusBar.text = `$(symbol-method) ${totalSkills}  $(file) ${agentsFiles.length}  $(mcp) ${mcpServers.length}`;
@@ -104,6 +149,8 @@ export function activate(context: vscode.ExtensionContext): void {
     );
     tooltip.appendMarkdown(`- Steering: ${agentsFiles.length}\n`);
     tooltip.appendMarkdown(`- MCP: ${mcpServers.length}\n`);
+    tooltip.appendMarkdown(`- Providers: ${providers.length}\n`);
+    tooltip.appendMarkdown(`- Reglas de permisos: ${permissions.length}\n`);
     tooltip.appendMarkdown(`- Modelo: ${defaultModel ? `\`${defaultModel}\`` : 'no configurado'}\n`);
     tooltip.appendMarkdown(`- Agente: ${defaultAgent ? `\`${defaultAgent}\`` : 'no configurado'}\n`);
     if (store.filter.length > 0) {
@@ -708,6 +755,15 @@ function getNodeFilePath(node: TreeNode): string | undefined {
   if (node.kind === 'mcpIssue') {
     return node.issue.filePath;
   }
+  if (node.kind === 'provider' || node.kind === 'providerModel') {
+    return node.provider.filePath;
+  }
+  if (node.kind === 'permission') {
+    return node.rule.filePath;
+  }
+  if (node.kind === 'configIssue') {
+    return node.issue.filePath;
+  }
   return undefined;
 }
 
@@ -717,6 +773,9 @@ function getNodeId(node: TreeNode): string | undefined {
   }
   if (node.kind === 'mcp') {
     return node.server.name;
+  }
+  if (node.kind === 'provider') {
+    return node.provider.id;
   }
   return undefined;
 }
@@ -748,7 +807,7 @@ async function copyNodeValue(node: TreeNode | undefined, kind: 'id' | 'path'): P
 async function filterView(store: SkillsModelStore): Promise<void> {
   const value = await vscode.window.showInputBox({
     title: 'Filtrar Opencode Visualizer',
-    prompt: 'Texto para filtrar skills, AGENTS.md y servidores MCP',
+    prompt: 'Texto para filtrar skills, AGENTS.md, MCP, providers y permisos',
     value: store.filter,
     placeHolder: 'Vacío para quitar el filtro',
     ignoreFocusOut: true,
@@ -973,11 +1032,18 @@ function createModelLoader(log: vscode.OutputChannel): () => Promise<SkillsModel
       (message) => log.appendLine(message),
       model.problems,
     );
+    const settings = await discoverProvidersAndPermissions(workspaceFolders, (message) =>
+      log.appendLine(message),
+    );
 
     return {
       ...model,
       mcpServers: mcp.servers,
       mcpIssues: mcp.issues,
+      providers: settings.providers,
+      providerIssues: settings.providerIssues,
+      permissions: settings.permissions,
+      permissionIssues: settings.permissionIssues,
       defaultModel: mcp.defaults.model,
       defaultAgent: mcp.defaults.agent,
     };

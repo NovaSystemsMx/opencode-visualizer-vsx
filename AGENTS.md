@@ -23,6 +23,8 @@ No lista agentes/subagentes, comandos, plugins ni otros recursos de Opencode.
 - Ante IDs duplicados, respetar la precedencia de Opencode: la fuente registrada después gana.
 - Mostrar `AGENTS.md` global (`~/.config/opencode/AGENTS.md`) y de proyecto (desde el workspace hacia arriba) **solo si existe y tiene contenido**.
 - Servidores MCP: leer `mcp.servers` de `~/.config/opencode/opencode.json(c)`, del `opencode.json(c)` del workspace y de `.opencode/opencode.json(c)`.
+- Providers: leer `providers` de los mismos archivos, fusionando por id y modelo como Opencode (campos no definidos se heredan del archivo de menor precedencia).
+- Permisos: leer `permissions` de los mismos archivos y listarlas en orden de precedencia; no se reordenan porque gana la última regla que coincide.
 - Soportar JSONC (comentarios y comas finales) y mostrar servidores `local` y `remote`, incluido `disabled`.
 - Solo lectura: nunca ejecutar skills ni sus scripts.
 
@@ -34,11 +36,14 @@ No lista agentes/subagentes, comandos, plugins ni otros recursos de Opencode.
 
 ## UI
 
-- Cuatro vistas propias en la Activity Bar: `OPENCODE`, `SKILLS`, `AGENT STEERING` y `MCP SERVERS`.
+- Seis vistas propias en la Activity Bar: `OPENCODE`, `SKILLS`, `AGENT STEERING`, `MCP SERVERS`, `PROVIDERS` y `PERMISSIONS`.
 - Dentro de cada vista, subgrupos `Workspace` y `Global`, en ese orden. Las filas de scope no llevan icono: solo la flecha del desplegable. Un subgrupo sin elementos no se muestra. En `AGENT STEERING`, la etiqueta de origen solo se muestra cuando el `AGENTS.md` está en un directorio superior al workspace (ruta relativa); en la raíz y en el global se omite por redundante.
 - Los nodos de skill abren su archivo (`SKILL.md` o `<id>.md`); los de `AGENTS.md` y los de MCP abren el archivo correspondiente.
 - En los nodos de skill, la descripción del frontmatter se muestra a la derecha; se trunca con `…` a 80 caracteres y se omite si falta o repite el nombre. El texto completo queda en el tooltip.
 - La vista `MCP SERVERS` muestra el tipo (`local`/`remote`) a la derecha y el comando o URL en el tooltip.
+- La vista `PROVIDERS` muestra cada provider por su id, con el nombre y el número de modelos a la derecha; el provider se despliega en sus modelos (nombre o id, `modelID` y estado) y el tooltip incluye paquete, `baseURL`, modelos y archivo. Los providers se ordenan por nombre.
+- La vista `PERMISSIONS` muestra cada regla como `action` con `resource · effect` a la derecha, sin reordenar, e icono `pass`/`error`/`question` según `allow`/`deny`/`ask`. El tooltip indica la posición y que gana la última regla que coincide.
+- Los nodos de `PROVIDERS` y `PERMISSIONS` abren el archivo de configuración; sus errores o avisos de forma se muestran como nodos en la propia vista, sin duplicar diagnósticos.
 - Botón `Open MCP Config` en la barra de `MCP SERVERS`: abre el archivo de configuración existente de mayor precedencia y lo crea con `mcp.servers` vacío si no existe.
 - Acciones de contexto en los servidores MCP: habilitar o deshabilitar (`disabled`) y eliminar con confirmación. La barra de título añade *Deshabilitar todos* y *Habilitar todos*, y cada fila lleva un icono en línea para habilitar o deshabilitar ese servidor.
 - Los archivos de configuración MCP inválidos se muestran como nodos de error o aviso dentro de su scope, con el mensaje y acceso directo al archivo.
@@ -48,9 +53,9 @@ No lista agentes/subagentes, comandos, plugins ni otros recursos de Opencode.
 - `Reanudar última sesión` abre una terminal nueva `opencode` con `opencode --continue`.
 - Botón `+` en `SKILLS`: crea `.opencode/skills/<id>/SKILL.md` o `~/.config/opencode/skills/<id>/SKILL.md` desde plantilla, pidiendo id, nombre y descripción.
 - Botón `+` en `AGENT STEERING`: crea `AGENTS.md` en la raíz del workspace o en `~/.config/opencode/` con la plantilla elegida: `Base`, `Producto`, `Tecnología`, `Estructura` o `Completa`.
-- Barra de estado con los conteos de skills, `AGENTS.md` y MCP; al pulsarla se abre un menú rápido con las acciones principales.
+- Barra de estado con los conteos de skills, `AGENTS.md` y MCP en el texto, y providers y reglas de permisos en el tooltip; al pulsarla se abre un menú rápido con las acciones principales.
 - El tooltip de la barra de estado muestra el modelo (`model`) y el agente (`default_agent`) por defecto, y el menú rápido permite consultarlos.
-- Filtro y orden (nombre, ruta o fecha) compartidos por las tres vistas.
+- Filtro compartido por las vistas de árbol (skills, steering, MCP, providers y permisos); el orden por nombre, ruta o fecha solo aplica a skills.
 - Favoritos por skill, persistentes y ordenados antes que el resto.
 - Acciones de contexto en los nodos: revelar en el explorador, copiar ID, copiar ruta, y habilitar, deshabilitar o eliminar servidores MCP.
 - Diagnósticos en el panel de problemas: IDs duplicados, frontmatter sin cerrar, JSON inválido, `mcp.servers` inválido y `AGENTS.md` vacío.
@@ -81,9 +86,10 @@ No lista agentes/subagentes, comandos, plugins ni otros recursos de Opencode.
 ## Estructura
 
 - `src/extension.ts`: activación, comandos, watchers, refresco y la webview de la vista `OPENCODE`.
-- `src/discovery.ts`: rutas, escaneo, precedencia y descubrimiento de `AGENTS.md`.
+- `src/discovery.ts`: rutas, escaneo, precedencia y descubrimiento de los archivos de steering.
 - `src/tree.ts`: almacén del modelo, TreeDataProvider por vista y nodos.
 - `src/mcp.ts`: rutas de configuración, parser JSONC y descubrimiento de servidores MCP.
+- `src/providers.ts`: descubrimiento de `providers` y `permissions` sobre los mismos archivos de configuración, con fusión por precedencia.
 - `src/frontmatter.ts`: parser mínimo del frontmatter, con soporte para valores inline, mapas anidados y block scalars (`>`/`|`).
 - `src/types.ts`: tipos compartidos.
 - `media/icon.svg`: icono monocromo de la Activity Bar.
@@ -98,7 +104,9 @@ No lista agentes/subagentes, comandos, plugins ni otros recursos de Opencode.
 
 - Identificador de la extensión: `NovaSystemsMx.opencode-visualizer-vsx`.
 - Los servidores MCP se leen solo de `mcp.servers` (formato V2); no se soporta la forma antigua con nombres directos bajo `mcp`.
-- Si hay varios archivos de configuración, el de `.opencode` prevalece sobre el directo y `opencode.jsonc` sobre `opencode.json`; los servidores globales y de workspace se muestran por separado.
+- Si hay varios archivos de configuración, el de `.opencode` prevalece sobre el directo y `opencode.jsonc` sobre `opencode.json`; los servidores globales y de workspace se muestran por separado. El orden real de lectura es: global, `opencode.json(c)` directo y por último `.opencode/opencode.json(c)`.
+- `PROVIDERS` y `PERMISSIONS` son vistas de solo lectura sobre los mismos archivos que MCP. Los providers se fusionan por id y los modelos por id de modelo (los campos no definidos se heredan); las reglas de permisos se concatenan y se muestran en orden de precedencia, sin ordenar, porque gana la última que coincide.
+- Los errores y avisos de forma de `providers`/`permissions` se muestran como nodos en su propia vista y no se añaden al panel Problemas para no duplicar el diagnóstico de JSON inválido que ya emite MCP.
 - `Open MCP Config` ofrece elegir workspace o global cuando hay workspace abierto y abre el archivo existente de mayor precedencia (`.opencode/opencode.jsonc`, `.opencode/opencode.json`, `opencode.jsonc` u `opencode.json`); si no existe ninguno, lo crea con `$schema` y `mcp.servers` vacío en la raíz del workspace o en `~/.config/opencode`.
 - El CLI de Opencode solo expone `list`, `add`, `auth` y `logout`; habilitar, deshabilitar y eliminar servidores se hace editando `mcp.servers` con el mismo parser que conserva JSONC, y no se reescribe el archivo si la entrada no se localiza.
 - *Deshabilitar todos* y *Habilitar todos* agrupan los servidores por archivo, aplican el cambio servidor a servidor con ese mismo parser, escriben una vez por archivo, refrescan una sola vez y resumen los fallos.
@@ -111,16 +119,16 @@ No lista agentes/subagentes, comandos, plugins ni otros recursos de Opencode.
 - Si la skill o el `AGENTS.md` ya existen, no se sobrescriben: se muestra un aviso y se abre el archivo existente.
 - Ajuste `opencodeVisualizer.includeCompatibilitySkills` (por defecto `true`).
 - Los `AGENTS.md` de proyecto se buscan del workspace hacia arriba y se corta en el home; fuera del home solo se revisa el workspace.
-- El comando interno `opencodeVisualizer.openFile` abre los nodos; `opencodeVisualizer.refresh` refresca las tres vistas.
+- El comando interno `opencodeVisualizer.openFile` abre los nodos; `opencodeVisualizer.refresh` refresca las vistas.
 - `engines.vscode` fijado en `^1.85.0` y `@types/vscode` en `1.85.0` para no depender de APIs nuevas.
 - Bundle con target `node18` y `vscode` como external.
-- Las vistas `SKILLS`, `AGENT STEERING` y `MCP SERVERS` comparten un único `SkillsModelStore`; si no hay datos muestran un mensaje en la vista.
+- Las vistas `SKILLS`, `AGENT STEERING`, `MCP SERVERS`, `PROVIDERS` y `PERMISSIONS` comparten un único `SkillsModelStore`; si no hay datos muestran un mensaje en la vista.
 - VS Code no permite botones en la cabecera del contenedor, botones sueltos sobre el panel ni fijar una vista expandida; los botones anchos estilo Kiro solo se pueden dibujar en una webview. Por eso la vista `OPENCODE` es una webview con Abrir/Reanudar dentro y esos iconos van en la barra del editor. Su registro va con `try/catch` para tolerar reinicios del Extension Host posteriores a una actualización. Los botones usan variables de tema neutras (`input.background`/`input.border`, hover con `list.hoverBackground`) en vez de las de botón, porque el tema de Antigravity tiñe el botón secundario de amarillo. Los botones miden el 90% del ancho de la vista, centrados y con altura fija uniforme de 34px.
 - El título del contenedor en la Activity Bar es `Opencode Settings`, no `Opencode` a secas (podría confundirse con la extensión oficial `sst-dev.opencode`) ni `Opencode Skills` (la extensión ya cubre más que skills).
 - Los nodos `AGENTS.md` usan el codicon `file` (documento con la esquina doblada), igual que su conteo en la barra de estado.
 - `AGENT STEERING` lista ficheros de steering de un solo fichero de varias herramientas (AGENTS/CLAUDE/GEMINI/CURSOR/KIRO/.cursorrules/copilot-instructions); los sistemas de reglas múltiples por carpetas quedan fuera para no inundar la vista. En global solo se lista `AGENTS.md`, como hasta ahora. Los nombres visibles omiten la extensión `.md` en ambos scopes.
 - Los nodos de servidor MCP usan el codicon `mcp`, igual que su conteo en la barra de estado.
-- El filtro y el criterio de orden viven en `SkillsModelStore` y aplican a las tres vistas; los favoritos se guardan en `globalState` con la clave `opencodeVisualizer.favorites` usando la ruta del archivo de la skill.
+- El filtro y el criterio de orden viven en `SkillsModelStore`; el filtro aplica a todas las vistas de árbol y el orden por nombre/ruta/fecha solo a skills. Los favoritos se guardan en `globalState` con la clave `opencodeVisualizer.favorites` usando la ruta del archivo de la skill.
 - Los diagnósticos se publican con `vscode.languages.createDiagnosticCollection`: error para JSON inválido, warning para IDs duplicados o frontmatter inválido e info para `AGENTS.md` vacío.
 - No se declaran `activationEvents`: VS Code los genera automáticamente desde `contributes` (vistas y comandos).
 - El manifiesto declara `icon: media/icon.png` (PNG 128x128).

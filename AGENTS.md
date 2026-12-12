@@ -85,7 +85,7 @@ No lista plugins ni otros recursos de Opencode.
 - Icono de la extensión: lienzo de 128x128 con fondo negro (`#000000`) en un cuadrado redondeado de 120x120, con inset 4 y radio 28.
 - Las estrellas son solo contorno blanco (`#FFFFFF`), sin relleno, con unión de trazo redondeada: una estrella principal de 8 puntas centrada en (64,64) con `stroke-width` 3.5, y dos estrellas de 4 puntas con centros aproximados en (96,40) y (32,89.7) y `stroke-width` 2 y 1.75 respectivamente.
 - La palabra `nova` va en la esquina inferior derecha del lienzo, alineada a la derecha en x=110 y con la línea base en y=110, en blanco (`#FFFFFF`) y convertida a trazados con Bauhaus 93 a 16 px, para que el SVG no dependa de fuentes instaladas.
-- El PNG se genera desde el vector a 256x256 y se reduce a 128x128 con interpolación de alta calidad; el resultado debe medir exactamente 128x128.
+- El PNG se renderiza desde el vector a 256x256 (Retina; el manifiesto de VS Code pide al menos 128x128) y debe medir exactamente 256x256.
 - Al cambiar el icono, mantener sincronizados `media/extension-icon.svg` y `media/icon.png`, y no modificar `media/icon.svg` salvo que se quiera cambiar el icono de la Activity Bar.
 
 ## Compatibilidad VSIX
@@ -122,7 +122,7 @@ No lista plugins ni otros recursos de Opencode.
 - `media/icon.svg`: icono monocromo de la Activity Bar.
 - `media/integrations-icon.svg`: icono monocromo del contenedor `Opencode Integrations` (tres nodos unidos en triángulo, solo trazo, 24x24).
 - `media/extension-icon.svg`: fuente vectorial del icono de la extensión.
-- `media/icon.png`: icono 128x128 declarado en el manifiesto.
+- `media/icon.png`: icono 256x256 declarado en el manifiesto.
 - `dist/extension.js`: bundle generado; no editar a mano.
 - `CHANGELOG.md`: historial de cambios del proyecto.
 - `scripts/release.js`: versiona `[Unreleased]` y actualiza los archivos de versión al empaquetar.
@@ -165,7 +165,7 @@ No lista plugins ni otros recursos de Opencode.
 - El filtro y el criterio de orden viven en `SkillsModelStore`; el filtro aplica a todas las vistas de árbol y el orden por nombre/ruta/fecha solo a skills. Los favoritos se guardan en `globalState` con la clave `opencodeVisualizer.favorites` usando la ruta del archivo de la skill.
 - Los diagnósticos se publican con `vscode.languages.createDiagnosticCollection`: error para JSON inválido, warning para IDs duplicados o frontmatter inválido e info para `AGENTS.md` vacío.
 - No se declaran `activationEvents`: VS Code los genera automáticamente desde `contributes` (vistas y comandos).
-- El manifiesto declara `icon: media/icon.png` (PNG 128x128).
+- El manifiesto declara `icon: media/icon.png` (PNG 256x256).
 - Cada entrada de `contributes.views` declara `icon` (el esquema de VS Code lo exige junto a `id` y `name`).
 - `COMMANDS`, `SPECS`, `PROVIDERS` y `PERMISSIONS` arrancan con `visibility: "collapsed"` en el contenedor `Opencode Integrations` para que el panel no se alargue; VS Code recuerda el estado si el usuario las abre.
 - Las nueve vistas se reparten en dos contenedores de la Activity Bar: `Opencode Visualizer` (`OPENCODE`, `SKILLS`, `AGENTS`, `AGENT STEERING` y `MCP SERVERS`) y `Opencode Integrations` (`COMMANDS`, `SPECS`, `PROVIDERS` y `PERMISSIONS`). Los IDs de las vistas no cambian, así que los providers, los comandos y los menús `view == ...` siguen igual. El segundo contenedor usa `media/integrations-icon.svg`.

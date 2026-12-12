@@ -3,7 +3,9 @@ import { isRunnableHookTrigger } from './hooks';
 import {
   AgentEntry,
   AgentsFile,
+  BuiltinAgentEntry,
   BuiltinCommandEntry,
+  BuiltinSkillEntry,
   CommandEntry,
   ConfigIssue,
   HookEntry,
@@ -92,6 +94,16 @@ interface CoreCommandNode {
   command: BuiltinCommandEntry;
 }
 
+interface CoreSkillNode {
+  kind: 'coreSkill';
+  skill: BuiltinSkillEntry;
+}
+
+interface CoreAgentNode {
+  kind: 'coreAgent';
+  agent: BuiltinAgentEntry;
+}
+
 interface AgentNode {
   kind: 'agent';
   agent: AgentEntry;
@@ -119,6 +131,8 @@ export type TreeNode =
   | AgentsNode
   | CommandNode
   | CoreCommandNode
+  | CoreSkillNode
+  | CoreAgentNode
   | AgentNode
   | HookNode
   | SpecNode
@@ -133,6 +147,7 @@ export type TreeNode =
 const EMPTY_MODEL: SkillsModel = {
   globalSkills: [],
   localSkills: [],
+  coreSkills: [],
   agentsFiles: [],
   mcpServers: [],
   mcpIssues: [],
@@ -144,6 +159,7 @@ const EMPTY_MODEL: SkillsModel = {
   coreCommands: [],
   commandIssues: [],
   agentsCatalog: [],
+  coreAgents: [],
   agentIssues: [],
   hooks: [],
   hookIssues: [],
@@ -165,23 +181,27 @@ function getInclusionLabel(inclusion: SteeringInclusion, patterns?: string[]): s
   return inclusion;
 }
 
+function getDescriptionLabel(description: string | undefined, name: string): string | undefined {
+  if (!description) {
+    return undefined;
+  }
+
+  const normalized = description.replace(/\s+/g, ' ').trim();
+  if (normalized.length === 0) {
+    return undefined;
+  }
+  if (normalized.toLowerCase() === name.trim().toLowerCase()) {
+    return undefined;
+  }
+  if (normalized.length <= MAX_SKILL_DESCRIPTION_LENGTH) {
+    return normalized;
+  }
+
+  return `${normalized.slice(0, MAX_SKILL_DESCRIPTION_LENGTH - 1).trimEnd()}…`;
+}
+
 function getSkillDescription(skill: SkillEntry): string | undefined {
-  if (!skill.description) {
-    return undefined;
-  }
-
-  const description = skill.description.replace(/\s+/g, ' ').trim();
-  if (description.length === 0) {
-    return undefined;
-  }
-  if (description.toLowerCase() === skill.name.trim().toLowerCase()) {
-    return undefined;
-  }
-  if (description.length <= MAX_SKILL_DESCRIPTION_LENGTH) {
-    return description;
-  }
-
-  return `${description.slice(0, MAX_SKILL_DESCRIPTION_LENGTH - 1).trimEnd()}…`;
+  return getDescriptionLabel(skill.description, skill.name);
 }
 
 export class SkillsModelStore {
@@ -255,6 +275,23 @@ export class SkillsModelStore {
 
     skills.sort((left, right) => this.compareSkills(left, right));
     return skills.map((skill) => ({ ...skill, favorite: this.favorites.has(skill.filePath) }));
+  }
+
+  /**
+   * Las skills integradas son la fuente de menor precedencia: cualquier skill
+   * descubierta en disco con el mismo ID la sustituye, en cualquier scope.
+   */
+  getEffectiveCoreSkills(): BuiltinSkillEntry[] {
+    const overridden = new Set(
+      [...this.model.localSkills, ...this.model.globalSkills].map((skill) => skill.id),
+    );
+    return (this.model.coreSkills ?? []).filter((skill) => !overridden.has(skill.id));
+  }
+
+  getCoreSkills(): BuiltinSkillEntry[] {
+    return this.getEffectiveCoreSkills()
+      .filter((skill) => this.matches(skill.id, skill.name, skill.description, 'Core'))
+      .sort((left, right) => left.id.localeCompare(right.id));
   }
 
   getAgents(scope: 'global' | 'project'): AgentsFile[] {
@@ -384,6 +421,26 @@ export class SkillsModelStore {
       .sort((left, right) => left.id.localeCompare(right.id));
   }
 
+  getEffectiveCoreAgents(): BuiltinAgentEntry[] {
+    return this.model.coreAgents ?? [];
+  }
+
+  getCoreAgents(): BuiltinAgentEntry[] {
+    return this.getEffectiveCoreAgents()
+      .filter((agent) => this.matches(agent.id, agent.description, agent.mode, 'Core'))
+      .sort((left, right) => left.id.localeCompare(right.id));
+  }
+
+  /**
+   * Definiciones del usuario que comparten ID con un agente integrado. No lo
+   * sustituyen: Opencode fusiona los campos definidos con el integrado.
+   */
+  getAgentCustomizations(id: string): AgentEntry[] {
+    return this.model.agentsCatalog
+      .filter((agent) => agent.id === id)
+      .sort((left, right) => left.configLabel.localeCompare(right.configLabel));
+  }
+
   getAgentIssues(scope: 'global' | 'workspace'): ConfigIssue[] {
     return this.sortIssues(
       this.model.agentIssues.filter(
@@ -509,10 +566,12 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
 
   getChildren(element?: TreeNode): TreeNode[] {
     if (!element) {
+      const supportsCore =
+        this.section === 'commands' || this.section === 'skills' || this.section === 'subagents';
       const scopes: ScopeNode[] = [
         { kind: 'scope', section: this.section, id: 'workspace', label: 'Workspace' },
         { kind: 'scope', section: this.section, id: 'global', label: 'Global' },
-        ...(this.section === 'commands'
+        ...(supportsCore
           ? [{ kind: 'scope', section: this.section, id: 'core', label: 'Core' } as ScopeNode]
           : []),
       ];
@@ -536,6 +595,12 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
     }
 
     if (this.section === 'skills') {
+      if (element.id === 'core') {
+        return this.store
+          .getCoreSkills()
+          .map((skill): TreeNode => ({ kind: 'coreSkill', skill }));
+      }
+
       const scope = element.id === 'workspace' ? 'local' : 'global';
       return this.store.getSkills(scope).map((skill) => ({ kind: 'skill', skill }));
     }
@@ -558,6 +623,12 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
     }
 
     if (this.section === 'subagents') {
+      if (element.id === 'core') {
+        return this.store
+          .getCoreAgents()
+          .map((agent): TreeNode => ({ kind: 'coreAgent', agent }));
+      }
+
       const scope = element.id === 'workspace' ? 'workspace' : 'global';
       const issues = this.store
         .getAgentIssues(scope)
@@ -643,6 +714,12 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
     if (element.kind === 'coreCommand') {
       return this.createCoreCommandItem(element.command);
     }
+    if (element.kind === 'coreSkill') {
+      return this.createCoreSkillItem(element.skill);
+    }
+    if (element.kind === 'coreAgent') {
+      return this.createCoreAgentItem(element.agent);
+    }
     if (element.kind === 'agent') {
       return this.createAgentItem(element.agent);
     }
@@ -675,6 +752,9 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
 
   private countFor(scope: ScopeId): number {
     if (this.section === 'skills') {
+      if (scope === 'core') {
+        return this.store.getCoreSkills().length;
+      }
       return this.store.getSkills(scope === 'workspace' ? 'local' : 'global').length;
     }
     if (this.section === 'mcp') {
@@ -705,6 +785,9 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
       );
     }
     if (this.section === 'subagents') {
+      if (scope === 'core') {
+        return this.store.getCoreAgents().length;
+      }
       return (
         this.store.getAgentDefinitions(scope === 'workspace' ? 'workspace' : 'global').length +
         this.store.getAgentIssues(scope === 'workspace' ? 'workspace' : 'global').length
@@ -1051,6 +1134,72 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
       '\n\nSin archivo: un comando personalizado con el mismo nombre lo sustituye.',
     );
     item.tooltip = tooltip;
+
+    return item;
+  }
+
+  private createCoreSkillItem(skill: BuiltinSkillEntry): vscode.TreeItem {
+    const item = new vscode.TreeItem(skill.name, vscode.TreeItemCollapsibleState.None);
+
+    item.id = `core-skill:${skill.id}`;
+    item.description = getDescriptionLabel(skill.description, skill.name);
+    item.contextValue = 'opencodeCoreSkill';
+    item.iconPath = new vscode.ThemeIcon('symbol-method');
+
+    const tooltip = new vscode.MarkdownString();
+    tooltip.appendMarkdown(`**${skill.id}**`);
+    if (skill.name !== skill.id) {
+      tooltip.appendMarkdown(`\n\n${skill.name}`);
+    }
+    if (skill.description) {
+      tooltip.appendMarkdown(`\n\n${skill.description}`);
+    }
+    tooltip.appendMarkdown('\n\nOrigen: incluida en OpenCode');
+    tooltip.appendMarkdown(
+      '\n\nSin archivo: una skill personalizada con el mismo ID la sustituye.',
+    );
+    item.tooltip = tooltip;
+
+    return item;
+  }
+
+  private createCoreAgentTooltip(agent: BuiltinAgentEntry): vscode.MarkdownString {
+    const tooltip = new vscode.MarkdownString();
+    tooltip.appendMarkdown(`**${agent.id}**`);
+
+    if (agent.description) {
+      tooltip.appendMarkdown(`\n\n${agent.description}`);
+    }
+    tooltip.appendMarkdown(`\n\nModo: \`${agent.mode}\``);
+    tooltip.appendMarkdown('\n\nOrigen: incluido en OpenCode');
+
+    const customizations = this.store.getAgentCustomizations(agent.id);
+    if (customizations.length === 0) {
+      tooltip.appendMarkdown(
+        '\n\nSin archivo: una definición con el mismo ID se fusiona con este agente.',
+      );
+    } else {
+      tooltip.appendMarkdown('\n\nPersonalizado en:');
+      for (const customization of customizations) {
+        const scope = customization.scope === 'workspace' ? 'Workspace' : 'Global';
+        tooltip.appendMarkdown(`\n- ${scope}: \`${customization.configLabel}\``);
+      }
+      tooltip.appendMarkdown(
+        '\n\nLas definiciones con el mismo ID se fusionan con el agente integrado.',
+      );
+    }
+
+    return tooltip;
+  }
+
+  private createCoreAgentItem(agent: BuiltinAgentEntry): vscode.TreeItem {
+    const item = new vscode.TreeItem(agent.id, vscode.TreeItemCollapsibleState.None);
+
+    item.id = `core-agent:${agent.id}`;
+    item.description = agent.description ?? agent.mode;
+    item.contextValue = 'opencodeCoreAgent';
+    item.iconPath = new vscode.ThemeIcon('symbol-event');
+    item.tooltip = this.createCoreAgentTooltip(agent);
 
     return item;
   }

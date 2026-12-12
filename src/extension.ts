@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
-import { discoverSkills } from './discovery';
+import { CORE_SKILLS, discoverSkills } from './discovery';
 import {
   createMcpConfigSkeleton,
   discoverMcpServers,
@@ -15,7 +15,7 @@ import {
 import { SectionTreeDataProvider, SkillsModelStore, SortMode, TreeNode } from './tree';
 import { discoverProvidersAndPermissions } from './providers';
 import { CORE_COMMANDS, discoverCommands } from './commands';
-import { discoverAgents } from './agents';
+import { CORE_AGENTS, discoverAgents } from './agents';
 import { discoverHooks, runCommandHooks } from './hooks';
 import { discoverSpecs, getWorkspaceSpecRoot, isValidSpecId, writeSpec } from './specs';
 import { McpServer, ProblemSeverity, SkillsModel } from './types';
@@ -151,8 +151,12 @@ export function activate(context: vscode.ExtensionContext): void {
     } = store.current;
     const filtering = store.filter.length > 0;
 
-    const totalSkills = localSkills.length + globalSkills.length;
-    const visibleSkills = store.getSkills('local').length + store.getSkills('global').length;
+    const totalSkills =
+      localSkills.length + globalSkills.length + store.getEffectiveCoreSkills().length;
+    const visibleSkills =
+      store.getSkills('local').length +
+      store.getSkills('global').length +
+      store.getCoreSkills().length;
     skillsView.message =
       totalSkills === 0
         ? 'No se encontraron skills de Opencode.'
@@ -169,10 +173,13 @@ export function activate(context: vscode.ExtensionContext): void {
           : undefined;
 
     const visibleAgentDefinitions =
-      store.getAgentDefinitions('workspace').length + store.getAgentDefinitions('global').length;
+      store.getAgentDefinitions('workspace').length +
+      store.getAgentDefinitions('global').length +
+      store.getCoreAgents().length;
+    const totalAgents = agentsCatalog.length + store.getEffectiveCoreAgents().length;
     subagentsView.message =
-      agentsCatalog.length === 0
-        ? 'No se encontraron agentes personalizados de Opencode.'
+      totalAgents === 0
+        ? 'No se encontraron agentes de Opencode.'
         : filtering && visibleAgentDefinitions === 0
           ? 'Ningún agente coincide con el filtro.'
           : undefined;
@@ -247,17 +254,25 @@ export function activate(context: vscode.ExtensionContext): void {
       defaultModel,
       defaultAgent,
     } = store.current;
-    const totalSkills = localSkills.length + globalSkills.length;
+    const totalSkills =
+      localSkills.length + globalSkills.length + store.getEffectiveCoreSkills().length;
+    const totalAgents = agentsCatalog.length + store.getEffectiveCoreAgents().length;
 
-    statusBar.text = `$(symbol-method) ${totalSkills}  $(file) ${agentsFiles.length}  $(symbol-event) ${agentsCatalog.length}  $(mcp) ${mcpServers.length}`;
+    statusBar.text = `$(symbol-method) ${totalSkills}  $(file) ${agentsFiles.length}  $(symbol-event) ${totalAgents}  $(mcp) ${mcpServers.length}`;
 
     const tooltip = new vscode.MarkdownString();
     tooltip.appendMarkdown('**Opencode Visualizer**\n\n');
-    tooltip.appendMarkdown(
-      `- Skills: ${totalSkills} (Workspace ${localSkills.length} / Global ${globalSkills.length})\n`,
-    );
+    const coreSkills = store.getEffectiveCoreSkills().length;
+    const skillsDetail =
+      coreSkills > 0
+        ? `Workspace ${localSkills.length} / Global ${globalSkills.length} / Core ${coreSkills}`
+        : `Workspace ${localSkills.length} / Global ${globalSkills.length}`;
+    tooltip.appendMarkdown(`- Skills: ${totalSkills} (${skillsDetail})\n`);
     tooltip.appendMarkdown(`- Steering: ${agentsFiles.length}\n`);
-    tooltip.appendMarkdown(`- Agentes: ${agentsCatalog.length}\n`);
+    const coreAgents = store.getEffectiveCoreAgents().length;
+    const agentsDetail =
+      coreAgents > 0 ? ` (personalizados ${agentsCatalog.length} / Core ${coreAgents})` : '';
+    tooltip.appendMarkdown(`- Agentes: ${totalAgents}${agentsDetail}\n`);
     tooltip.appendMarkdown(`- Hooks: ${hooks.length}\n`);
     tooltip.appendMarkdown(`- Specs: ${specs.length}\n`);
     tooltip.appendMarkdown(`- MCP: ${mcpServers.length}\n`);
@@ -1150,6 +1165,12 @@ function getNodeId(node: TreeNode): string | undefined {
   if (node.kind === 'coreCommand') {
     return node.command.id;
   }
+  if (node.kind === 'coreSkill') {
+    return node.skill.id;
+  }
+  if (node.kind === 'coreAgent') {
+    return node.agent.id;
+  }
   if (node.kind === 'agent') {
     return node.agent.id;
   }
@@ -1439,6 +1460,7 @@ function createModelLoader(log: vscode.OutputChannel): () => Promise<SkillsModel
 
     return {
       ...model,
+      coreSkills: CORE_SKILLS,
       mcpServers: mcp.servers,
       mcpIssues: mcp.issues,
       providers: settings.providers,
@@ -1449,6 +1471,7 @@ function createModelLoader(log: vscode.OutputChannel): () => Promise<SkillsModel
       coreCommands: CORE_COMMANDS,
       commandIssues: commands.commandIssues,
       agentsCatalog: agents.agents,
+      coreAgents: CORE_AGENTS,
       agentIssues: agents.agentIssues,
       hooks: hooks.hooks,
       hookIssues: hooks.hookIssues,

@@ -4,6 +4,7 @@ import * as path from 'node:path';
 import { parseFrontmatter } from './frontmatter';
 import {
   AgentsFile,
+  BuiltinSkillEntry,
   Problem,
   SkillEntry,
   SkillSource,
@@ -16,6 +17,16 @@ const MAX_SKILL_DEPTH = 6;
 const MAX_ANCESTOR_DEPTH = 40;
 const MAX_STEERING_DEPTH = 8;
 const SKIPPED_DIRECTORIES = new Set(['node_modules']);
+
+/**
+ * Skills que OpenCode incluye en su binario y no en disco. La lista es estática
+ * porque el CLI no expone sus recursos integrados; una skill del usuario con el
+ * mismo ID la sustituye.
+ */
+export const CORE_SKILLS: BuiltinSkillEntry[] = [
+  { id: 'opencode', name: 'OpenCode', description: 'Dudas sobre OpenCode: uso, configuración, SDK y plugins' },
+  { id: 'report', name: 'Report', description: 'Reporta un issue de OpenCode con diagnóstico' },
+];
 
 export type Log = (message: string) => void;
 
@@ -497,6 +508,7 @@ export async function discoverSkills(options: DiscoveryOptions): Promise<SkillsM
   return {
     globalSkills,
     localSkills,
+    coreSkills: [],
     agentsFiles,
     mcpServers: [],
     mcpIssues: [],
@@ -508,6 +520,7 @@ export async function discoverSkills(options: DiscoveryOptions): Promise<SkillsM
     coreCommands: [],
     commandIssues: [],
     agentsCatalog: [],
+    coreAgents: [],
     agentIssues: [],
     hooks: [],
     hookIssues: [],

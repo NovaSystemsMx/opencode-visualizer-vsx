@@ -11,7 +11,7 @@ Backlog de ideas para que `opencode-visualizer-vsx` sea la extensión no oficial
 
 ## Estado actual
 
-- [x] Vista `SKILLS` con subgrupos `Workspace` y `Global`.
+- [x] Vista `SKILLS` con subgrupos `Workspace`, `Global` y `Core`.
 - [x] Vista `AGENT STEERING` con los archivos de steering con contenido.
 - [x] Vista `MCP SERVERS` con lectura de `mcp.servers` en `opencode.json(c)`.
 - [x] Botón `Open MCP Config` con creación del archivo si no existe.
@@ -23,6 +23,7 @@ Backlog de ideas para que `opencode-visualizer-vsx` sea la extensión no oficial
 - [x] Vista `HOOKS` con los hooks de Kiro y ejecución opt-in desde eventos de VS Code.
 - [x] Vista `SPECS` con creación desde plantilla y lectura de `.opencode/specs` y `.kiro/specs`.
 - [x] Modos de inclusión de steering con el frontmatter de Kiro.
+- [x] Dos contenedores en la Activity Bar: `Opencode Visualizer` para recursos y `Opencode Integrations` para comandos, hooks, specs, providers y permisos.
 
 ## Prioridad alta
 
@@ -64,6 +65,7 @@ Backlog de ideas para que `opencode-visualizer-vsx` sea la extensión no oficial
   - Muestra descripción, agente, modelo y ejecución como subagente en el tooltip; cada nodo personalizado abre el archivo.
   - Precedencia de Opencode: core, global, configuración directa del proyecto y por último `.opencode`; los archivos de comando ganan a la configuración del mismo directorio. Un personalizado `/init` o `/review` omite el integrado correspondiente.
 - [x] `AGENTS`: agentes de `.opencode/agents` (y del directorio legado `agent`) y de la configuración (`M`).
+  - El grupo `Core` lista los agentes integrados (`build`, `plan`, `general` y `explore`); una definición con el mismo ID se fusiona con ellos.
 - [x] `PROVIDERS` y `PERMISSIONS`: lectura de `providers` y `permissions` de `opencode.json(c)` (`L`).
   - `PROVIDERS` muestra los providers por id con sus modelos desplegables, paquete y `baseURL` en el tooltip.
   - `PERMISSIONS` lista las reglas en orden de precedencia, sin reordenar, con `allow`/`deny`/`ask` visible.
@@ -93,6 +95,7 @@ Backlog de ideas para que `opencode-visualizer-vsx` sea la extensión no oficial
 - [x] Reanudar la última sesión de Opencode desde un botón (`M`).
   - Verificado que el CLI ofrece `--continue` / `-c`.
   - Abre una terminal nueva `opencode` con `opencode --continue` y `OPENCODE_CALLER=vscode`.
+  - Los botones Abrir y Reanudar también están en la barra de título de la vista `OPENCODE` y en la barra del editor; la vista arranca cerrada.
 - [x] Mostrar el modelo o agente por defecto leyendo el `opencode.json` (`S`).
   - Lee `model` y `default_agent` con la misma precedencia de configuración que MCP.
   - Aparece en el tooltip de la barra de estado y en el menú rápido.

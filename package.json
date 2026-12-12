@@ -1,7 +1,7 @@
 {
   "name": "opencode-visualizer-vsx",
   "displayName": "Opencode Visualizer",
-  "description": "Lista skills, steering, agentes, comandos, hooks, specs, servidores MCP, providers y permisos de Opencode.",
+  "description": "Explora y crea skills, instrucciones, agentes, comandos, specs, hooks, servidores MCP, modelos y permisos de Opencode desde VS Code.",
   "version": "0.2.13",
   "publisher": "NovaSystemsMx",
   "license": "MIT",
@@ -34,6 +34,11 @@
           "id": "opencodeVisualizer",
           "title": "Opencode Visualizer",
           "icon": "media/icon.svg"
+        },
+        {
+          "id": "opencodeVisualizerIntegrations",
+          "title": "Opencode Integrations",
+          "icon": "media/integrations-icon.svg"
         }
       ]
     },
@@ -43,7 +48,8 @@
           "id": "opencodeVisualizer.opencode",
           "name": "OPENCODE",
           "type": "webview",
-          "icon": "media/icon.svg"
+          "icon": "media/icon.svg",
+          "visibility": "collapsed"
         },
         {
           "id": "opencodeVisualizer.skills",
@@ -64,35 +70,37 @@
           "id": "opencodeVisualizer.mcp",
           "name": "MCP SERVERS",
           "icon": "media/icon.svg"
-        },
+        }
+      ],
+      "opencodeVisualizerIntegrations": [
         {
           "id": "opencodeVisualizer.commands",
           "name": "COMMANDS",
-          "icon": "media/icon.svg",
+          "icon": "media/integrations-icon.svg",
           "visibility": "collapsed"
         },
         {
           "id": "opencodeVisualizer.hooks",
           "name": "HOOKS",
-          "icon": "media/icon.svg",
+          "icon": "media/integrations-icon.svg",
           "visibility": "collapsed"
         },
         {
           "id": "opencodeVisualizer.specs",
           "name": "SPECS",
-          "icon": "media/icon.svg",
+          "icon": "media/integrations-icon.svg",
           "visibility": "collapsed"
         },
         {
           "id": "opencodeVisualizer.providers",
           "name": "PROVIDERS",
-          "icon": "media/icon.svg",
+          "icon": "media/integrations-icon.svg",
           "visibility": "collapsed"
         },
         {
           "id": "opencodeVisualizer.permissions",
           "name": "PERMISSIONS",
-          "icon": "media/icon.svg",
+          "icon": "media/integrations-icon.svg",
           "visibility": "collapsed"
         }
       ]
@@ -243,7 +251,7 @@
         },
         {
           "command": "opencodeVisualizer.copyNodeId",
-          "when": "viewItem =~ /^opencode(Skill|Agent|Command|CoreCommand|McpServer|Provider|Hook|Spec|SpecFile)/",
+          "when": "viewItem =~ /^opencode(Skill|Agent|Command|Core(Command|Skill|Agent)|McpServer|Provider|Hook|Spec|SpecFile)/",
           "group": "1_actions@3"
         },
         {
@@ -273,6 +281,16 @@
         }
       ],
       "view/title": [
+        {
+          "command": "opencodeVisualizer.launchOpenCode",
+          "when": "view == opencodeVisualizer.opencode",
+          "group": "navigation@1"
+        },
+        {
+          "command": "opencodeVisualizer.resumeOpenCode",
+          "when": "view == opencodeVisualizer.opencode",
+          "group": "navigation@2"
+        },
         {
           "command": "opencodeVisualizer.createSkill",
           "when": "view == opencodeVisualizer.skills",

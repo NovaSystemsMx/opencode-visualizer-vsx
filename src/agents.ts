@@ -5,7 +5,13 @@ import type { Log } from './discovery';
 import { getAncestorDirectories } from './discovery';
 import { parseFrontmatter } from './frontmatter';
 import { getGlobalMcpConfigDirectory, parseJsonc } from './mcp';
-import type { AgentEntry, AgentMode, ConfigIssue, McpScope } from './types';
+import type {
+  AgentEntry,
+  AgentMode,
+  BuiltinAgentEntry,
+  ConfigIssue,
+  McpScope,
+} from './types';
 
 export interface AgentsDiscoveryResult {
   agents: AgentEntry[];
@@ -21,6 +27,18 @@ const AGENT_DIRECTORIES = ['agent', 'agents'] as const;
 const CONFIG_FILE_NAMES = ['opencode.json', 'opencode.jsonc'] as const;
 const MAX_AGENT_DEPTH = 10;
 const AGENT_MODES: AgentMode[] = ['primary', 'subagent', 'all'];
+
+/**
+ * Agentes visibles que OpenCode incluye de fábrica. La lista es estática porque
+ * el CLI no expone sus agentes integrados; una definición con el mismo ID se
+ * fusiona con ellos en vez de reemplazarlos.
+ */
+export const CORE_AGENTS: BuiltinAgentEntry[] = [
+  { id: 'build', mode: 'primary', description: 'Agente de código por defecto' },
+  { id: 'plan', mode: 'primary', description: 'Explora y planifica sin editar' },
+  { id: 'general', mode: 'subagent', description: 'Investigación y trabajo multi-paso' },
+  { id: 'explore', mode: 'subagent', description: 'Busca y lee sin editar' },
+];
 
 function normalizePath(value: string): string {
   return path.resolve(value).replace(/\\/g, '/').toLowerCase();

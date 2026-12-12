@@ -157,6 +157,20 @@ export interface BuiltinCommandEntry {
   description?: string;
 }
 
+/** Skill integrada en OpenCode: no procede de disco ni de la configuración. */
+export interface BuiltinSkillEntry {
+  id: string;
+  name: string;
+  description?: string;
+}
+
+/** Agente integrado en OpenCode: no procede de disco ni de la configuración. */
+export interface BuiltinAgentEntry {
+  id: string;
+  mode: AgentMode;
+  description?: string;
+}
+
 export type ProblemSeverity = 'error' | 'warning' | 'info';
 
 export interface Problem {
@@ -168,6 +182,7 @@ export interface Problem {
 export interface SkillsModel {
   globalSkills: SkillEntry[];
   localSkills: SkillEntry[];
+  coreSkills: BuiltinSkillEntry[];
   agentsFiles: AgentsFile[];
   mcpServers: McpServer[];
   mcpIssues: McpConfigIssue[];
@@ -179,6 +194,7 @@ export interface SkillsModel {
   coreCommands: BuiltinCommandEntry[];
   commandIssues: ConfigIssue[];
   agentsCatalog: AgentEntry[];
+  coreAgents: BuiltinAgentEntry[];
   agentIssues: ConfigIssue[];
   hooks: HookEntry[];
   hookIssues: ConfigIssue[];

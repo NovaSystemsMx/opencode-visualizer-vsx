@@ -6,6 +6,20 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Añadido
+
+- Grupo `Core` en `SKILLS` con las skills integradas de OpenCode (`opencode` y `report`), sin archivo; una skill con el mismo ID las sustituye.
+- Grupo `Core` en `AGENTS` con los agentes integrados (`build`, `plan`, `general` y `explore`); las definiciones con el mismo ID se fusionan con ellos y el tooltip indica dónde se personalizan.
+
+- Botones Abrir y Reanudar en la barra de título de la vista `OPENCODE`, además de los de su contenido y los de la barra del editor.
+
+### Cambiado
+
+- Las vistas `COMMANDS`, `HOOKS`, `SPECS`, `PROVIDERS` y `PERMISSIONS` se reparten en un segundo contenedor `Opencode Integrations` para descongestionar el panel principal.
+- La barra de estado cuenta las skills y los agentes integrados de los grupos `Core`.
+- La vista `OPENCODE` arranca cerrada para dejar sitio a las demás vistas del contenedor.
+- El `README` se reescribe como guía funcional de la extensión, centrada en qué aporta cada vista.
+
 ## [0.2.13] - 2026-12-11
 
 ### Añadido

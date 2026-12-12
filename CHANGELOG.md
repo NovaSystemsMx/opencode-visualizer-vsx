@@ -6,6 +6,16 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Cambiado
+
+- Las vistas `OPENCODE`, `SKILLS`, `AGENTS`, `AGENT STEERING` y `MCP SERVERS` arrancan abiertas; solo las de `Opencode Integrations` arrancan cerradas.
+- La vista `SPECS` lee solo `.opencode/specs`; los specs de Kiro `.kiro/specs` ya no se listan.
+
+### Eliminado
+
+- Vista `HOOKS`, la ejecución de hooks de Kiro y el ajuste `opencodeVisualizer.enableHooks`. OpenCode no tiene hooks declarativos y sus plugins quedan fuera de alcance.
+- Ajuste `opencodeVisualizer.includeKiroSpecs`.
+
 ## [0.2.14] - 2026-12-12
 
 ### Añadido

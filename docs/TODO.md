@@ -20,10 +20,9 @@ Backlog de ideas para que `opencode-visualizer-vsx` sea la extensión no oficial
 - [x] Vistas `PROVIDERS` y `PERMISSIONS` sobre la configuración de Opencode.
 - [x] Vista `COMMANDS` con los comandos de `.opencode/commands`, de la configuración y los integrados del core.
 - [x] Vista `AGENTS` con los agentes personalizados de `.opencode/agents` y la configuración.
-- [x] Vista `HOOKS` con los hooks de Kiro y ejecución opt-in desde eventos de VS Code.
-- [x] Vista `SPECS` con creación desde plantilla y lectura de `.opencode/specs` y `.kiro/specs`.
+- [x] Vista `SPECS` con creación desde plantilla y lectura de `.opencode/specs`.
 - [x] Modos de inclusión de steering con el frontmatter de Kiro.
-- [x] Dos contenedores en la Activity Bar: `Opencode Visualizer` para recursos y `Opencode Integrations` para comandos, hooks, specs, providers y permisos.
+- [x] Dos contenedores en la Activity Bar: `Opencode Visualizer` para recursos y `Opencode Integrations` para comandos, specs, providers y permisos.
 
 ## Prioridad alta
 
@@ -85,10 +84,9 @@ Backlog de ideas para que `opencode-visualizer-vsx` sea la extensión no oficial
 
 - [x] Modos de inclusión de steering (`always`, `fileMatch`, `manual`) con indicador en la fila (`M`).
   - Se adopta el frontmatter de Kiro (`inclusion`, `fileMatchPattern`) en los archivos de steering; `always` es el valor por defecto y se omite en la fila.
-- [x] Hooks por evento (guardar, commit) (`L`).
-  - Se leen de `.kiro/hooks` con el esquema de Kiro y se ejecutan solo acciones de comando en eventos de VS Code, con `opencodeVisualizer.enableHooks` activo.
+- [x] Hooks por evento (guardar, commit) (`L`). Descartado: OpenCode no tiene hooks declarativos; sus plugins quedan fuera de alcance.
 - [x] Specs (`requirements`/`design`/`tasks`) (`L`).
-  - Vista `SPECS` sobre `.opencode/specs` y `.kiro/specs`, con creación desde plantilla en `.opencode/specs`.
+  - Vista `SPECS` sobre `.opencode/specs`, con creación desde plantilla.
 
 ## Sesiones
 

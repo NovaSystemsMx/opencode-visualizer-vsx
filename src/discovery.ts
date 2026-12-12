@@ -522,8 +522,6 @@ export async function discoverSkills(options: DiscoveryOptions): Promise<SkillsM
     agentsCatalog: [],
     coreAgents: [],
     agentIssues: [],
-    hooks: [],
-    hookIssues: [],
     specs: [],
     specIssues: [],
     problems,

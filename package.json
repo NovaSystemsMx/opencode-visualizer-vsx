@@ -1,7 +1,7 @@
 {
   "name": "opencode-visualizer-vsx",
   "displayName": "Opencode Visualizer",
-  "description": "Explora y crea skills, instrucciones, agentes, comandos, specs, hooks, servidores MCP, modelos y permisos de Opencode desde VS Code.",
+  "description": "Explora y crea skills, instrucciones, agentes, comandos, specs, servidores MCP, modelos y permisos de Opencode desde VS Code.",
   "version": "0.2.14",
   "publisher": "NovaSystemsMx",
   "license": "MIT",
@@ -48,8 +48,7 @@
           "id": "opencodeVisualizer.opencode",
           "name": "OPENCODE",
           "type": "webview",
-          "icon": "media/icon.svg",
-          "visibility": "collapsed"
+          "icon": "media/icon.svg"
         },
         {
           "id": "opencodeVisualizer.skills",
@@ -76,12 +75,6 @@
         {
           "id": "opencodeVisualizer.commands",
           "name": "COMMANDS",
-          "icon": "media/integrations-icon.svg",
-          "visibility": "collapsed"
-        },
-        {
-          "id": "opencodeVisualizer.hooks",
-          "name": "HOOKS",
           "icon": "media/integrations-icon.svg",
           "visibility": "collapsed"
         },
@@ -241,17 +234,17 @@
         },
         {
           "command": "opencodeVisualizer.revealNode",
-          "when": "viewItem =~ /^opencode(Skill|Agents|Agent|Command|McpServer|McpIssue|Provider|ProviderModel|Permission|ConfigIssue|Hook|Spec|SpecFile)/",
+          "when": "viewItem =~ /^opencode(Skill|Agents|Agent|Command|McpServer|McpIssue|Provider|ProviderModel|Permission|ConfigIssue|Spec|SpecFile)/",
           "group": "1_actions@1"
         },
         {
           "command": "opencodeVisualizer.copyNodePath",
-          "when": "viewItem =~ /^opencode(Skill|Agents|Agent|Command|McpServer|McpIssue|Provider|ProviderModel|Permission|ConfigIssue|Hook|Spec|SpecFile)/",
+          "when": "viewItem =~ /^opencode(Skill|Agents|Agent|Command|McpServer|McpIssue|Provider|ProviderModel|Permission|ConfigIssue|Spec|SpecFile)/",
           "group": "1_actions@2"
         },
         {
           "command": "opencodeVisualizer.copyNodeId",
-          "when": "viewItem =~ /^opencode(Skill|Agent|Command|Core(Command|Skill|Agent)|McpServer|Provider|Hook|Spec|SpecFile)/",
+          "when": "viewItem =~ /^opencode(Skill|Agent|Command|Core(Command|Skill|Agent)|McpServer|Provider|Spec|SpecFile)/",
           "group": "1_actions@3"
         },
         {
@@ -363,11 +356,6 @@
         },
         {
           "command": "opencodeVisualizer.filterView",
-          "when": "view == opencodeVisualizer.hooks",
-          "group": "1_filter@1"
-        },
-        {
-          "command": "opencodeVisualizer.filterView",
           "when": "view == opencodeVisualizer.specs",
           "group": "1_filter@1"
         },
@@ -404,11 +392,6 @@
         {
           "command": "opencodeVisualizer.clearFilter",
           "when": "view == opencodeVisualizer.subagents",
-          "group": "1_filter@2"
-        },
-        {
-          "command": "opencodeVisualizer.clearFilter",
-          "when": "view == opencodeVisualizer.hooks",
           "group": "1_filter@2"
         },
         {
@@ -463,16 +446,6 @@
           "type": "boolean",
           "default": true,
           "description": "Incluir archivos de steering de Kiro desde .kiro/steering y ~/.kiro/steering."
-        },
-        "opencodeVisualizer.includeKiroSpecs": {
-          "type": "boolean",
-          "default": true,
-          "description": "Incluir specs de Kiro desde .kiro/specs además de .opencode/specs."
-        },
-        "opencodeVisualizer.enableHooks": {
-          "type": "boolean",
-          "default": false,
-          "description": "Ejecutar hooks de comando de .kiro/hooks al guardar, crear o eliminar archivos y al cambiar el commit de HEAD. Desactivado por defecto."
         }
       }
     }

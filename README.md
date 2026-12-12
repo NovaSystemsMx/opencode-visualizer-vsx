@@ -1,6 +1,6 @@
 # Opencode Visualizer
 
-> Panel de VS Code para ver, entender y crear todo lo que define el comportamiento de OpenCode: skills, instrucciones, agentes, comandos, specs, hooks, servidores MCP, modelos y permisos. Sin abrir archivos a ciegas y sin salir del editor.
+> Panel de VS Code para ver, entender y crear todo lo que define el comportamiento de OpenCode: skills, instrucciones, agentes, comandos, specs, servidores MCP, modelos y permisos. Sin abrir archivos a ciegas y sin salir del editor.
 
 La extensión convierte la configuración dispersa de OpenCode en un panel navegable. Abre una sola vez la Activity Bar y sabes qué skills tiene tu agente, qué instrucciones se están aplicando, con qué agentes y modelos cuenta, qué comandos puede ejecutar y qué herramientas y permisos tiene disponibles. También permite crear recursos desde plantillas para no empezar con un archivo vacío.
 
@@ -10,7 +10,7 @@ Funciona en VS Code y en cualquier fork que acepte VSIX (VSCodium, Cursor, Winds
 
 En un proyecto con agentes, la configuración efectiva no está en un único sitio: hay archivos globales, archivos del proyecto, directorios de compatibilidad y bloques dentro de la configuración de OpenCode. Cuando algo no se comporta como esperas, la pregunta siempre es la misma: qué está activo, de dónde sale y qué gana cuando hay duplicados.
 
-La extensión responde a esa pregunta con un inventario en vivo y muestra la precedencia real de OpenCode en lugar de una versión simplificada. Todo es de solo lectura: no ejecuta skills, agentes ni scripts. La única ejecución posible son los hooks de comando, y es opt-in.
+La extensión responde a esa pregunta con un inventario en vivo y muestra la precedencia real de OpenCode en lugar de una versión simplificada. Todo es de solo lectura: no ejecuta skills, agentes ni scripts.
 
 ## Instalación
 
@@ -29,9 +29,9 @@ La Activity Bar añade dos iconos:
 | Contenedor | Vistas | Para qué |
 | --- | --- | --- |
 | `Opencode Visualizer` | `OPENCODE`, `SKILLS`, `AGENTS`, `AGENT STEERING`, `MCP SERVERS` | Lo que usa el agente mientras trabaja |
-| `Opencode Integrations` | `COMMANDS`, `HOOKS`, `SPECS`, `PROVIDERS`, `PERMISSIONS` | Lo que extiende o limita al agente |
+| `Opencode Integrations` | `COMMANDS`, `SPECS`, `PROVIDERS`, `PERMISSIONS` | Lo que extiende o limita al agente |
 
-Las vistas de integraciones arrancan cerradas, igual que `OPENCODE`, para que el panel no se alargue. Los subgrupos aparecen solo si tienen contenido.
+Las vistas de integraciones arrancan cerradas para que el panel no se alargue. Los subgrupos aparecen solo si tienen contenido.
 
 ## Vistas principales
 
@@ -86,12 +86,6 @@ Comandos disponibles como `/nombre`, con su descripción y, en el tooltip, el ag
 
 El grupo `Core` muestra los comandos integrados (`/init` y `/review`). Si creas uno con el mismo nombre, el integrado desaparece de la lista porque ya no es el que se ejecuta.
 
-### `HOOKS`
-
-Hooks compatibles con Kiro, con su trigger, matcher, comando o prompt y estado. La extensión puede ejecutar los hooks de comando cuando guardas, creas o eliminas archivos y cuando cambia el commit de `HEAD`.
-
-La ejecución está desactivada por defecto. Se activa con `opencodeVisualizer.enableHooks`, se lanza en la raíz del workspace con las variables de contexto del hook y respeta su timeout. Los hooks con triggers que VS Code no expone, o con acciones de agente, se listan y explican pero no se ejecutan: necesitan la sesión de OpenCode.
-
 ### `SPECS`
 
 Especificaciones como carpetas con `requirements.md`, `design.md` y `tasks.md`. Al abrir un spec se despliega su contenido y cada archivo se abre con un clic; el spec completo se puede revelar en el explorador.
@@ -137,11 +131,10 @@ Las plantillas se generan en el proyecto o en tu perfil. Si el recurso ya existe
 | Instrucciones | `AGENTS.md` y equivalentes de otras herramientas en el proyecto y sus carpetas superiores, `AGENTS.md` global y el steering de Kiro |
 | Agentes | `.opencode/agents` y su directorio legado, en global y en el proyecto, más la sección de agentes de la configuración |
 | Comandos | `.opencode/commands` y su directorio legado, en global y en el proyecto, más la sección de comandos de la configuración |
-| Hooks | `.kiro/hooks` en el proyecto y sus carpetas superiores, y en el perfil |
-| Specs | `.opencode/specs` y, opcionalmente, `.kiro/specs` |
+| Specs | `.opencode/specs` |
 | MCP, modelos y permisos | La configuración de OpenCode, en global y en el proyecto |
 
-La configuración se busca en `opencode.json` y `opencode.jsonc`, y se admite JSONC. El ámbito de compatibilidad se puede ajustar: las rutas de compatibilidad de skills, el steering de Kiro y los specs de Kiro tienen su propio ajuste.
+La configuración se busca en `opencode.json` y `opencode.jsonc`, y se admite JSONC. El ámbito de compatibilidad se puede ajustar: las rutas de compatibilidad de skills y el steering de Kiro tienen su propio ajuste.
 
 ## Ajustes
 
@@ -149,13 +142,10 @@ La configuración se busca en `opencode.json` y `opencode.jsonc`, y se admite JS
 | --- | --- | --- |
 | `opencodeVisualizer.includeCompatibilitySkills` | `true` | Incluye las skills de los directorios de compatibilidad. |
 | `opencodeVisualizer.includeKiroSteering` | `true` | Incluye el steering de Kiro. |
-| `opencodeVisualizer.includeKiroSpecs` | `true` | Incluye los specs de Kiro. |
-| `opencodeVisualizer.enableHooks` | `false` | Ejecuta los hooks de comando desde VS Code. |
 
 ## Límites conocidos
 
 - Es de solo lectura: no edita skills, agentes, instrucciones ni specs más allá de las plantillas de creación, y nunca ejecuta skills ni agentes.
-- Los hooks solo se ejecutan si los activas, y únicamente para eventos que VS Code puede observar.
 - Los recursos integrados de OpenCode se listan a partir de una lista mantenida con la extensión, porque el CLI no los expone.
 - No hay telemetría ni llamadas de red.
 

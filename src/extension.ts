@@ -16,7 +16,6 @@ import { SectionTreeDataProvider, SkillsModelStore, SortMode, TreeNode } from '.
 import { discoverProvidersAndPermissions } from './providers';
 import { CORE_COMMANDS, discoverCommands } from './commands';
 import { CORE_AGENTS, discoverAgents } from './agents';
-import { discoverHooks, runCommandHooks } from './hooks';
 import { discoverSpecs, getWorkspaceSpecRoot, isValidSpecId, writeSpec } from './specs';
 import { McpServer, ProblemSeverity, SkillsModel } from './types';
 
@@ -24,7 +23,6 @@ const SKILLS_VIEW_ID = 'opencodeVisualizer.skills';
 const AGENTS_VIEW_ID = 'opencodeVisualizer.agents';
 const SUBAGENTS_VIEW_ID = 'opencodeVisualizer.subagents';
 const COMMANDS_VIEW_ID = 'opencodeVisualizer.commands';
-const HOOKS_VIEW_ID = 'opencodeVisualizer.hooks';
 const SPECS_VIEW_ID = 'opencodeVisualizer.specs';
 const MCP_VIEW_ID = 'opencodeVisualizer.mcp';
 const PROVIDERS_VIEW_ID = 'opencodeVisualizer.providers';
@@ -32,8 +30,6 @@ const PERMISSIONS_VIEW_ID = 'opencodeVisualizer.permissions';
 const OPENCODE_VIEW_ID = 'opencodeVisualizer.opencode';
 const CONFIGURATION_KEY = 'opencodeVisualizer.includeCompatibilitySkills';
 const KIRO_STEERING_KEY = 'opencodeVisualizer.includeKiroSteering';
-const KIRO_SPECS_KEY = 'opencodeVisualizer.includeKiroSpecs';
-const ENABLE_HOOKS_KEY = 'opencodeVisualizer.enableHooks';
 const OPENCODE_TERMINAL_NAME = 'opencode';
 const OPENCODE_TERMINAL_COMMAND = 'opencode';
 const OPENCODE_RESUME_COMMAND = 'opencode --continue';
@@ -43,33 +39,6 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(log);
 
   const store = new SkillsModelStore(createModelLoader(log), log, context.globalState);
-
-  const resolveHookRoot = (filePath?: string): string => {
-    const folders = vscode.workspace.workspaceFolders ?? [];
-    if (filePath) {
-      const file = path.resolve(filePath).toLowerCase();
-      for (const folder of folders) {
-        const base = path.resolve(folder.uri.fsPath).toLowerCase();
-        if (file === base || file.startsWith(`${base}${path.sep}`)) {
-          return folder.uri.fsPath;
-        }
-      }
-    }
-    return folders[0]?.uri.fsPath ?? (filePath ? path.dirname(filePath) : os.homedir());
-  };
-
-  const triggerHooks = (trigger: string, filePath?: string): void => {
-    if (!vscode.workspace.getConfiguration('opencodeVisualizer').get<boolean>('enableHooks', false)) {
-      return;
-    }
-    runCommandHooks(
-      store.current.hooks,
-      trigger,
-      filePath,
-      resolveHookRoot(filePath),
-      (message) => log.appendLine(message),
-    );
-  };
 
   let opencodeView: vscode.Disposable | undefined;
   try {
@@ -96,10 +65,6 @@ export function activate(context: vscode.ExtensionContext): void {
     treeDataProvider: new SectionTreeDataProvider('commands', store),
     showCollapseAll: true,
   });
-  const hooksView = vscode.window.createTreeView(HOOKS_VIEW_ID, {
-    treeDataProvider: new SectionTreeDataProvider('hooks', store),
-    showCollapseAll: true,
-  });
   const specsView = vscode.window.createTreeView(SPECS_VIEW_ID, {
     treeDataProvider: new SectionTreeDataProvider('specs', store),
     showCollapseAll: true,
@@ -122,7 +87,6 @@ export function activate(context: vscode.ExtensionContext): void {
     agentsView,
     subagentsView,
     commandsView,
-    hooksView,
     specsView,
     mcpView,
     providersView,
@@ -142,7 +106,6 @@ export function activate(context: vscode.ExtensionContext): void {
       globalSkills,
       agentsFiles,
       agentsCatalog,
-      hooks,
       specs,
       mcpServers,
       providers,
@@ -182,14 +145,6 @@ export function activate(context: vscode.ExtensionContext): void {
         ? 'No se encontraron agentes de Opencode.'
         : filtering && visibleAgentDefinitions === 0
           ? 'Ningún agente coincide con el filtro.'
-          : undefined;
-
-    const visibleHooks = store.getHooks('workspace').length + store.getHooks('global').length;
-    hooksView.message =
-      hooks.length === 0
-        ? 'No se encontraron hooks de Kiro en .kiro/hooks.'
-        : filtering && visibleHooks === 0
-          ? 'Ningún hook coincide con el filtro.'
           : undefined;
 
     const visibleSpecs = store.getSpecs('workspace').length;
@@ -245,7 +200,6 @@ export function activate(context: vscode.ExtensionContext): void {
       globalSkills,
       agentsFiles,
       agentsCatalog,
-      hooks,
       specs,
       mcpServers,
       providers,
@@ -273,7 +227,6 @@ export function activate(context: vscode.ExtensionContext): void {
     const agentsDetail =
       coreAgents > 0 ? ` (personalizados ${agentsCatalog.length} / Core ${coreAgents})` : '';
     tooltip.appendMarkdown(`- Agentes: ${totalAgents}${agentsDetail}\n`);
-    tooltip.appendMarkdown(`- Hooks: ${hooks.length}\n`);
     tooltip.appendMarkdown(`- Specs: ${specs.length}\n`);
     tooltip.appendMarkdown(`- MCP: ${mcpServers.length}\n`);
     tooltip.appendMarkdown(`- Comandos: ${commands.length + store.getEffectiveCoreCommands().length}\n`);
@@ -432,7 +385,6 @@ export function activate(context: vscode.ExtensionContext): void {
     addWatcher(path.join(home, '.config', 'opencode'), 'agents/**');
     addWatcher(path.join(home, '.config', 'opencode'), 'agent/**');
     addWatcher(path.join(home, '.kiro'), 'steering/**');
-    addWatcher(path.join(home, '.kiro'), 'hooks/**');
 
     for (const folder of vscode.workspace.workspaceFolders ?? []) {
       const base = folder.uri.fsPath;
@@ -444,9 +396,7 @@ export function activate(context: vscode.ExtensionContext): void {
       addWatcher(base, '.opencode/agents/**');
       addWatcher(base, '.opencode/agent/**');
       addWatcher(base, '.opencode/specs/**');
-      addWatcher(base, '.kiro/specs/**');
       addWatcher(base, '.kiro/steering/**');
-      addWatcher(base, '.kiro/hooks/**');
       addWatcher(base, 'AGENTS.md');
       for (const name of ['opencode.json', 'opencode.jsonc']) {
         addWatcher(base, name);
@@ -460,28 +410,10 @@ export function activate(context: vscode.ExtensionContext): void {
       setupWatchers();
       scheduleRefresh();
     }),
-    vscode.workspace.onDidSaveTextDocument((document) => {
-      triggerHooks('FileSave', document.uri.fsPath);
-      triggerHooks('PostFileSave', document.uri.fsPath);
-    }),
-    vscode.workspace.onDidCreateFiles((event) => {
-      for (const uri of event.files) {
-        triggerHooks('FileCreate', uri.fsPath);
-        triggerHooks('PostFileCreate', uri.fsPath);
-      }
-    }),
-    vscode.workspace.onDidDeleteFiles((event) => {
-      for (const uri of event.files) {
-        triggerHooks('FileDelete', uri.fsPath);
-        triggerHooks('PostFileDelete', uri.fsPath);
-      }
-    }),
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (
         event.affectsConfiguration(CONFIGURATION_KEY) ||
-        event.affectsConfiguration(KIRO_STEERING_KEY) ||
-        event.affectsConfiguration(KIRO_SPECS_KEY) ||
-        event.affectsConfiguration(ENABLE_HOOKS_KEY)
+        event.affectsConfiguration(KIRO_STEERING_KEY)
       ) {
         scheduleRefresh();
       }
@@ -499,85 +431,7 @@ export function activate(context: vscode.ExtensionContext): void {
   );
 
   setupWatchers();
-  void watchGitCommits(
-    (root) => {
-      triggerHooks('PreCommit', root);
-      triggerHooks('Commit', root);
-    },
-    log,
-  ).then((disposable) => {
-    if (disposable) {
-      context.subscriptions.push(disposable);
-    }
-  });
   void store.refresh();
-}
-
-interface GitCommitRepository {
-  rootUri: vscode.Uri;
-  state: {
-    HEAD?: { commit?: string };
-    onDidChange: vscode.Event<void>;
-  };
-}
-
-interface GitCommitApi {
-  repositories: GitCommitRepository[];
-  onDidOpenRepository: vscode.Event<GitCommitRepository>;
-}
-
-async function watchGitCommits(
-  onCommit: (root: string) => void,
-  log: vscode.OutputChannel,
-): Promise<vscode.Disposable | undefined> {
-  const extension = vscode.extensions.getExtension('vscode.git');
-  if (!extension) {
-    return undefined;
-  }
-
-  try {
-    const exports = extension.isActive ? extension.exports : await extension.activate();
-    const api = (exports as { getAPI?: (version: number) => unknown }).getAPI?.(1) as
-      | GitCommitApi
-      | undefined;
-    if (!api) {
-      return undefined;
-    }
-
-    const lastCommit = new Map<string, string | undefined>();
-    const disposables: vscode.Disposable[] = [];
-
-    const watchRepository = (repository: GitCommitRepository): void => {
-      const root = repository.rootUri.fsPath;
-      lastCommit.set(root, repository.state.HEAD?.commit);
-      disposables.push(
-        repository.state.onDidChange(() => {
-          const commit = repository.state.HEAD?.commit;
-          const previous = lastCommit.get(root);
-          if (commit && previous && commit !== previous) {
-            onCommit(root);
-          }
-          lastCommit.set(root, commit);
-        }),
-      );
-    };
-
-    for (const repository of api.repositories) {
-      watchRepository(repository);
-    }
-    disposables.push(api.onDidOpenRepository(watchRepository));
-
-    return {
-      dispose: () => {
-        for (const disposable of disposables) {
-          disposable.dispose();
-        }
-      },
-    };
-  } catch (error) {
-    log.appendLine(`No se pudo observar los commits de Git: ${String(error)}`);
-    return undefined;
-  }
 }
 
 function createOpenCodeTerminal(command = OPENCODE_TERMINAL_COMMAND): vscode.Terminal {
@@ -1134,9 +988,6 @@ function getNodeFilePath(node: TreeNode): string | undefined {
   if (node.kind === 'agent') {
     return node.agent.filePath;
   }
-  if (node.kind === 'hook') {
-    return node.hook.filePath;
-  }
   if (node.kind === 'spec') {
     return node.spec.directory;
   }
@@ -1174,9 +1025,6 @@ function getNodeId(node: TreeNode): string | undefined {
   if (node.kind === 'agent') {
     return node.agent.id;
   }
-  if (node.kind === 'hook') {
-    return node.hook.name;
-  }
   if (node.kind === 'spec') {
     return node.spec.id;
   }
@@ -1213,7 +1061,7 @@ async function copyNodeValue(node: TreeNode | undefined, kind: 'id' | 'path'): P
 async function filterView(store: SkillsModelStore): Promise<void> {
   const value = await vscode.window.showInputBox({
     title: 'Filtrar Opencode Visualizer',
-    prompt: 'Texto para filtrar skills, steering, agentes, comandos, hooks, specs, MCP, providers y permisos',
+    prompt: 'Texto para filtrar skills, steering, agentes, comandos, specs, MCP, providers y permisos',
     value: store.filter,
     placeHolder: 'Vacío para quitar el filtro',
     ignoreFocusOut: true,
@@ -1431,9 +1279,6 @@ function createModelLoader(log: vscode.OutputChannel): () => Promise<SkillsModel
     const includeKiroSteering = vscode.workspace
       .getConfiguration('opencodeVisualizer')
       .get<boolean>('includeKiroSteering', true);
-    const includeKiroSpecs = vscode.workspace
-      .getConfiguration('opencodeVisualizer')
-      .get<boolean>('includeKiroSpecs', true);
 
     const model = await discoverSkills({
       workspaceFolders,
@@ -1451,12 +1296,7 @@ function createModelLoader(log: vscode.OutputChannel): () => Promise<SkillsModel
     );
     const commands = await discoverCommands(workspaceFolders, (message) => log.appendLine(message));
     const agents = await discoverAgents(workspaceFolders, (message) => log.appendLine(message));
-    const hooks = await discoverHooks(workspaceFolders, (message) => log.appendLine(message));
-    const specs = await discoverSpecs(
-      workspaceFolders,
-      { includeKiroSpecs },
-      (message) => log.appendLine(message),
-    );
+    const specs = await discoverSpecs(workspaceFolders, (message) => log.appendLine(message));
 
     return {
       ...model,
@@ -1473,8 +1313,6 @@ function createModelLoader(log: vscode.OutputChannel): () => Promise<SkillsModel
       agentsCatalog: agents.agents,
       coreAgents: CORE_AGENTS,
       agentIssues: agents.agentIssues,
-      hooks: hooks.hooks,
-      hookIssues: hooks.hookIssues,
       specs: specs.specs,
       specIssues: specs.specIssues,
       defaultModel: mcp.defaults.model,

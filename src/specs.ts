@@ -9,10 +9,6 @@ export interface SpecsDiscoveryResult {
   specIssues: ConfigIssue[];
 }
 
-export interface SpecsOptions {
-  includeKiroSpecs: boolean;
-}
-
 const KNOWN_FILES: Array<{ kind: SpecFileKind; fileName: string }> = [
   { kind: 'requirements', fileName: 'requirements.md' },
   { kind: 'bugfix', fileName: 'bugfix.md' },
@@ -20,12 +16,8 @@ const KNOWN_FILES: Array<{ kind: SpecFileKind; fileName: string }> = [
   { kind: 'tasks', fileName: 'tasks.md' },
 ];
 
-function specRoots(directory: string, includeKiroSpecs: boolean): string[] {
-  const roots = [path.join(directory, '.opencode', 'specs')];
-  if (includeKiroSpecs) {
-    roots.push(path.join(directory, '.kiro', 'specs'));
-  }
-  return roots;
+function specRoots(directory: string): string[] {
+  return [path.join(directory, '.opencode', 'specs')];
 }
 
 function toIssue(scope: McpScope, filePath: string, message: string): ConfigIssue {
@@ -51,7 +43,6 @@ async function readTitle(filePath: string): Promise<string | undefined> {
 async function readSpec(
   directory: string,
   id: string,
-  origin: 'opencode' | 'kiro',
   scope: McpScope,
   log: Log,
 ): Promise<SpecEntry | undefined> {
@@ -108,20 +99,18 @@ async function readSpec(
     scope,
     title,
     directory,
-    origin,
     files,
     mtimeMs,
   };
 }
 
 /**
- * Lee los specs de `.opencode/specs` (y, opcionalmente, de `.kiro/specs`) desde
- * el workspace hacia arriba. Un spec es una carpeta con requirements, design y
- * tasks; la carpeta más cercana al workspace gana si el id se repite.
+ * Lee los specs de `.opencode/specs` desde el workspace hacia arriba. Un spec es
+ * una carpeta con requirements, design y tasks; la carpeta más cercana al
+ * workspace gana si el id se repite.
  */
 export async function discoverSpecs(
   workspaceFolders: string[],
-  options: SpecsOptions,
   log: Log,
 ): Promise<SpecsDiscoveryResult> {
   const specs = new Map<string, SpecEntry>();
@@ -131,7 +120,7 @@ export async function discoverSpecs(
   for (const folder of workspaceFolders) {
     const farToNear = [...getAncestorDirectories(folder)].reverse();
     for (const directory of farToNear) {
-      for (const root of specRoots(directory, options.includeKiroSpecs)) {
+      for (const root of specRoots(directory)) {
         const key = path.resolve(root).toLowerCase();
         if (seenDirectories.has(key)) {
           continue;
@@ -150,8 +139,7 @@ export async function discoverSpecs(
             continue;
           }
           const specDirectory = path.join(root, child.name);
-          const origin = root.includes(`${path.sep}.kiro${path.sep}`) ? 'kiro' : 'opencode';
-          const spec = await readSpec(specDirectory, child.name, origin, 'workspace', log);
+          const spec = await readSpec(specDirectory, child.name, 'workspace', log);
           if (!spec) {
             specIssues.push(
               toIssue('workspace', specDirectory, `El spec "${child.name}" no contiene archivos .md.`),

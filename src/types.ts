@@ -53,22 +53,6 @@ export interface AgentEntry {
   mtimeMs?: number;
 }
 
-export interface HookEntry {
-  id: string;
-  scope: McpScope;
-  name: string;
-  description?: string;
-  trigger: string;
-  matcher?: string;
-  actionType: string;
-  command?: string;
-  prompt?: string;
-  timeout?: number;
-  enabled: boolean;
-  filePath: string;
-  configLabel: string;
-}
-
 export type SpecFileKind = 'requirements' | 'bugfix' | 'design' | 'tasks' | 'other';
 
 export interface SpecFileEntry {
@@ -82,7 +66,6 @@ export interface SpecEntry {
   scope: McpScope;
   title?: string;
   directory: string;
-  origin: 'opencode' | 'kiro';
   files: SpecFileEntry[];
   mtimeMs?: number;
 }
@@ -196,8 +179,6 @@ export interface SkillsModel {
   agentsCatalog: AgentEntry[];
   coreAgents: BuiltinAgentEntry[];
   agentIssues: ConfigIssue[];
-  hooks: HookEntry[];
-  hookIssues: ConfigIssue[];
   specs: SpecEntry[];
   specIssues: ConfigIssue[];
   defaultModel?: string;

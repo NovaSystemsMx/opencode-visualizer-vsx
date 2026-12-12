@@ -1,9 +1,12 @@
 import * as vscode from 'vscode';
+import { isRunnableHookTrigger } from './hooks';
 import {
+  AgentEntry,
   AgentsFile,
   BuiltinCommandEntry,
   CommandEntry,
   ConfigIssue,
+  HookEntry,
   McpConfigIssue,
   McpServer,
   PermissionRule,
@@ -11,9 +14,21 @@ import {
   ProviderModel,
   SkillEntry,
   SkillsModel,
+  SpecEntry,
+  SpecFileEntry,
+  SteeringInclusion,
 } from './types';
 
-export type SectionId = 'skills' | 'agents' | 'commands' | 'mcp' | 'providers' | 'permissions';
+export type SectionId =
+  | 'skills'
+  | 'agents'
+  | 'subagents'
+  | 'commands'
+  | 'mcp'
+  | 'providers'
+  | 'permissions'
+  | 'hooks'
+  | 'specs';
 
 export type SortMode = 'name' | 'path' | 'modified';
 
@@ -77,12 +92,37 @@ interface CoreCommandNode {
   command: BuiltinCommandEntry;
 }
 
+interface AgentNode {
+  kind: 'agent';
+  agent: AgentEntry;
+}
+
+interface HookNode {
+  kind: 'hook';
+  hook: HookEntry;
+}
+
+interface SpecNode {
+  kind: 'spec';
+  spec: SpecEntry;
+}
+
+interface SpecFileNode {
+  kind: 'specFile';
+  spec: SpecEntry;
+  file: SpecFileEntry;
+}
+
 export type TreeNode =
   | ScopeNode
   | SkillNode
   | AgentsNode
   | CommandNode
   | CoreCommandNode
+  | AgentNode
+  | HookNode
+  | SpecNode
+  | SpecFileNode
   | McpNode
   | McpIssueNode
   | ProviderNode
@@ -103,11 +143,27 @@ const EMPTY_MODEL: SkillsModel = {
   commands: [],
   coreCommands: [],
   commandIssues: [],
+  agentsCatalog: [],
+  agentIssues: [],
+  hooks: [],
+  hookIssues: [],
+  specs: [],
+  specIssues: [],
   problems: [],
 };
 
 const MAX_SKILL_DESCRIPTION_LENGTH = 80;
 const FAVORITES_KEY = 'opencodeVisualizer.favorites';
+
+function getInclusionLabel(inclusion: SteeringInclusion, patterns?: string[]): string | undefined {
+  if (inclusion === 'always') {
+    return undefined;
+  }
+  if (inclusion === 'fileMatch') {
+    return patterns && patterns.length > 0 ? `fileMatch: ${patterns.join(', ')}` : 'fileMatch';
+  }
+  return inclusion;
+}
 
 function getSkillDescription(skill: SkillEntry): string | undefined {
   if (!skill.description) {
@@ -318,6 +374,82 @@ export class SkillsModelStore {
     );
   }
 
+  getAgentDefinitions(scope: 'global' | 'workspace'): AgentEntry[] {
+    return this.model.agentsCatalog
+      .filter(
+        (agent) =>
+          agent.scope === scope &&
+          this.matches(agent.id, agent.description, agent.mode, agent.model, agent.configLabel),
+      )
+      .sort((left, right) => left.id.localeCompare(right.id));
+  }
+
+  getAgentIssues(scope: 'global' | 'workspace'): ConfigIssue[] {
+    return this.sortIssues(
+      this.model.agentIssues.filter(
+        (issue) => issue.scope === scope && this.matches(issue.fileName, issue.message, issue.filePath),
+      ),
+    );
+  }
+
+  getHooks(scope: 'global' | 'workspace'): HookEntry[] {
+    return this.model.hooks
+      .filter(
+        (hook) =>
+          hook.scope === scope &&
+          this.matches(
+            hook.name,
+            hook.description,
+            hook.trigger,
+            hook.matcher,
+            hook.command,
+            hook.prompt,
+            hook.configLabel,
+          ),
+      )
+      .sort((left, right) => left.name.localeCompare(right.name));
+  }
+
+  getHookIssues(scope: 'global' | 'workspace'): ConfigIssue[] {
+    return this.sortIssues(
+      this.model.hookIssues.filter(
+        (issue) => issue.scope === scope && this.matches(issue.fileName, issue.message, issue.filePath),
+      ),
+    );
+  }
+
+  getSpecs(scope: 'global' | 'workspace'): SpecEntry[] {
+    if (scope === 'global') {
+      return [];
+    }
+    return this.model.specs
+      .filter(
+        (spec) =>
+          spec.scope === scope &&
+          (this.matches(spec.id, spec.title) ||
+            spec.files.some((file) => this.matches(file.fileName, file.kind))),
+      )
+      .sort((left, right) => left.id.localeCompare(right.id));
+  }
+
+  getSpecIssues(scope: 'global' | 'workspace'): ConfigIssue[] {
+    if (scope === 'global') {
+      return [];
+    }
+    return this.sortIssues(
+      this.model.specIssues.filter(
+        (issue) => issue.scope === scope && this.matches(issue.fileName, issue.message, issue.filePath),
+      ),
+    );
+  }
+
+  getSpecFiles(spec: SpecEntry): SpecFileEntry[] {
+    if (this.filterText.length === 0 || this.matches(spec.id, spec.title)) {
+      return spec.files;
+    }
+    return spec.files.filter((file) => this.matches(file.fileName, file.kind));
+  }
+
   async refresh(): Promise<void> {
     if (this.refreshing) {
       return;
@@ -393,6 +525,12 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
         .map((model): TreeNode => ({ kind: 'providerModel', provider: element.provider, model }));
     }
 
+    if (element.kind === 'spec') {
+      return this.store
+        .getSpecFiles(element.spec)
+        .map((file): TreeNode => ({ kind: 'specFile', spec: element.spec, file }));
+    }
+
     if (element.kind !== 'scope') {
       return [];
     }
@@ -417,6 +555,39 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
         .getCommands(scope)
         .map((command): TreeNode => ({ kind: 'command', command }));
       return [...issues, ...commands];
+    }
+
+    if (this.section === 'subagents') {
+      const scope = element.id === 'workspace' ? 'workspace' : 'global';
+      const issues = this.store
+        .getAgentIssues(scope)
+        .map((issue): TreeNode => ({ kind: 'configIssue', issue }));
+      const agents = this.store
+        .getAgentDefinitions(scope)
+        .map((agent): TreeNode => ({ kind: 'agent', agent }));
+      return [...issues, ...agents];
+    }
+
+    if (this.section === 'hooks') {
+      const scope = element.id === 'workspace' ? 'workspace' : 'global';
+      const issues = this.store
+        .getHookIssues(scope)
+        .map((issue): TreeNode => ({ kind: 'configIssue', issue }));
+      const hooks = this.store
+        .getHooks(scope)
+        .map((hook): TreeNode => ({ kind: 'hook', hook }));
+      return [...issues, ...hooks];
+    }
+
+    if (this.section === 'specs') {
+      const scope = element.id === 'workspace' ? 'workspace' : 'global';
+      const issues = this.store
+        .getSpecIssues(scope)
+        .map((issue): TreeNode => ({ kind: 'configIssue', issue }));
+      const specs = this.store
+        .getSpecs(scope)
+        .map((spec): TreeNode => ({ kind: 'spec', spec }));
+      return [...issues, ...specs];
     }
 
     if (this.section === 'mcp') {
@@ -472,6 +643,18 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
     if (element.kind === 'coreCommand') {
       return this.createCoreCommandItem(element.command);
     }
+    if (element.kind === 'agent') {
+      return this.createAgentItem(element.agent);
+    }
+    if (element.kind === 'hook') {
+      return this.createHookItem(element.hook);
+    }
+    if (element.kind === 'spec') {
+      return this.createSpecItem(element.spec);
+    }
+    if (element.kind === 'specFile') {
+      return this.createSpecFileItem(element.spec, element.file);
+    }
     if (element.kind === 'mcpIssue') {
       return this.createMcpIssueItem(element.issue);
     }
@@ -519,6 +702,26 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
       return (
         this.store.getPermissions(scope === 'workspace' ? 'workspace' : 'global').length +
         this.store.getPermissionIssues(scope === 'workspace' ? 'workspace' : 'global').length
+      );
+    }
+    if (this.section === 'subagents') {
+      return (
+        this.store.getAgentDefinitions(scope === 'workspace' ? 'workspace' : 'global').length +
+        this.store.getAgentIssues(scope === 'workspace' ? 'workspace' : 'global').length
+      );
+    }
+    if (this.section === 'hooks') {
+      return (
+        this.store.getHooks(scope === 'workspace' ? 'workspace' : 'global').length +
+        this.store.getHookIssues(scope === 'workspace' ? 'workspace' : 'global').length
+      );
+    }
+    if (this.section === 'specs') {
+      if (scope === 'global') {
+        return 0;
+      }
+      return (
+        this.store.getSpecs('workspace').length + this.store.getSpecIssues('workspace').length
       );
     }
     return this.store.getAgents(scope === 'global' ? 'global' : 'project').length;
@@ -852,22 +1055,197 @@ export class SectionTreeDataProvider implements vscode.TreeDataProvider<TreeNode
     return item;
   }
 
-  private createAgentsItem(file: AgentsFile): vscode.TreeItem {
-    const displayName = file.fileName.replace(/\.md$/i, '');
-    const item = new vscode.TreeItem(displayName, vscode.TreeItemCollapsibleState.None);
+  private createAgentItem(agent: AgentEntry): vscode.TreeItem {
+    const item = new vscode.TreeItem(agent.id, vscode.TreeItemCollapsibleState.None);
 
-    item.id = `agents:${file.filePath}`;
-    item.description =
-      file.scope === 'global' ? undefined : file.label === 'workspace' ? undefined : file.label;
-    item.contextValue = 'opencodeAgents';
-    item.iconPath = new vscode.ThemeIcon('file');
-    item.tooltip = new vscode.MarkdownString(`\`${file.filePath}\``);
+    item.id = `agent:${agent.scope}:${agent.id}:${agent.filePath}`;
+    item.description = agent.description ?? agent.mode;
+    item.contextValue = agent.disabled ? 'opencodeAgentDisabled' : 'opencodeAgent';
+    item.iconPath = new vscode.ThemeIcon(agent.disabled ? 'circle-slash' : 'symbol-event');
+    item.tooltip = this.createAgentTooltip(agent);
     item.command = {
       command: 'opencodeVisualizer.openFile',
-      title: 'Abrir AGENTS.md',
+      title: agent.source === 'file' ? 'Abrir agente' : 'Abrir configuración',
+      arguments: [vscode.Uri.file(agent.filePath)],
+    };
+
+    return item;
+  }
+
+  private createAgentTooltip(agent: AgentEntry): vscode.MarkdownString {
+    const tooltip = new vscode.MarkdownString();
+    tooltip.appendMarkdown(`**${agent.id}**`);
+
+    if (agent.description) {
+      tooltip.appendMarkdown(`\n\n${agent.description}`);
+    }
+    if (agent.mode) {
+      tooltip.appendMarkdown(`\n\nModo: \`${agent.mode}\``);
+    }
+    if (agent.model) {
+      tooltip.appendMarkdown(`\n\nModelo: \`${agent.model}\``);
+    }
+    if (agent.hidden) {
+      tooltip.appendMarkdown('\n\nOculto en OpenCode.');
+    }
+    if (agent.disabled) {
+      tooltip.appendMarkdown('\n\nDeshabilitado en la configuración.');
+    }
+
+    tooltip.appendMarkdown(
+      `\n\nOrigen: ${agent.source === 'file' ? 'archivo de agente' : 'configuración'}`,
+    );
+    tooltip.appendMarkdown(`\n\nArchivo: \`${agent.filePath}\``);
+
+    return tooltip;
+  }
+
+  private createHookItem(hook: HookEntry): vscode.TreeItem {
+    const item = new vscode.TreeItem(hook.name, vscode.TreeItemCollapsibleState.None);
+
+    item.id = `hook:${hook.scope}:${hook.filePath}:${hook.id}`;
+    item.description = hook.enabled ? hook.trigger : `${hook.trigger} (deshabilitado)`;
+    item.contextValue = 'opencodeHook';
+    item.iconPath = new vscode.ThemeIcon(hook.enabled ? 'zap' : 'circle-slash');
+    item.tooltip = this.createHookTooltip(hook);
+    item.command = {
+      command: 'opencodeVisualizer.openFile',
+      title: 'Abrir hook',
+      arguments: [vscode.Uri.file(hook.filePath)],
+    };
+
+    return item;
+  }
+
+  private createHookTooltip(hook: HookEntry): vscode.MarkdownString {
+    const tooltip = new vscode.MarkdownString();
+    tooltip.appendMarkdown(`**${hook.name}**`);
+
+    if (hook.description) {
+      tooltip.appendMarkdown(`\n\n${hook.description}`);
+    }
+    tooltip.appendMarkdown(`\n\nTrigger: \`${hook.trigger}\``);
+    if (hook.matcher) {
+      tooltip.appendMarkdown(`\n\nMatcher: \`${hook.matcher}\``);
+    }
+    if (hook.actionType === 'command') {
+      tooltip.appendMarkdown(`\n\nComando: \`${hook.command ?? ''}\``);
+      if (!isRunnableHookTrigger(hook.trigger)) {
+        tooltip.appendMarkdown(
+          '\n\nEste trigger no se puede observar desde VS Code y no se ejecutará automáticamente.',
+        );
+      } else {
+        tooltip.appendMarkdown(
+          '\n\nSe ejecuta desde VS Code si `opencodeVisualizer.enableHooks` está activo.',
+        );
+      }
+    } else if (hook.actionType === 'agent') {
+      tooltip.appendMarkdown(
+        `\n\nPrompt de agente: ${hook.prompt ?? ''}\n\nLas acciones de agente necesitan la sesión de Opencode y no se ejecutan desde la extensión.`,
+      );
+    } else {
+      tooltip.appendMarkdown(`\n\nAcción: \`${hook.actionType}\``);
+    }
+    tooltip.appendMarkdown(`\n\nEstado: ${hook.enabled ? 'habilitado' : 'deshabilitado'}`);
+    tooltip.appendMarkdown(`\n\nArchivo: \`${hook.filePath}\``);
+
+    return tooltip;
+  }
+
+  private createSpecItem(spec: SpecEntry): vscode.TreeItem {
+    const item = new vscode.TreeItem(
+      spec.id,
+      spec.files.length > 0
+        ? vscode.TreeItemCollapsibleState.Collapsed
+        : vscode.TreeItemCollapsibleState.None,
+    );
+
+    item.id = `spec:${spec.origin}:${spec.directory}`;
+    item.description = spec.title;
+    item.contextValue = 'opencodeSpec';
+    item.iconPath = new vscode.ThemeIcon('checklist');
+
+    const tooltip = new vscode.MarkdownString();
+    tooltip.appendMarkdown(`**${spec.id}**`);
+    if (spec.title) {
+      tooltip.appendMarkdown(`\n\n${spec.title}`);
+    }
+    tooltip.appendMarkdown(
+      `\n\nOrigen: ${spec.origin === 'kiro' ? '.kiro/specs' : '.opencode/specs'}`,
+    );
+    tooltip.appendMarkdown(`\n\nArchivos: ${spec.files.map((file) => file.fileName).join(', ')}`);
+    tooltip.appendMarkdown(`\n\nCarpeta: \`${spec.directory}\``);
+    item.tooltip = tooltip;
+
+    return item;
+  }
+
+  private createSpecFileItem(spec: SpecEntry, file: SpecFileEntry): vscode.TreeItem {
+    const labels: Record<string, string> = {
+      requirements: 'Requisitos',
+      bugfix: 'Bugfix',
+      design: 'Diseño',
+      tasks: 'Tareas',
+      other: 'Otro',
+    };
+    const item = new vscode.TreeItem(file.fileName, vscode.TreeItemCollapsibleState.None);
+
+    item.id = `spec-file:${spec.directory}:${file.fileName}`;
+    item.description = labels[file.kind] ?? 'Otro';
+    item.contextValue = 'opencodeSpecFile';
+    item.iconPath = new vscode.ThemeIcon('file');
+    item.tooltip = new vscode.MarkdownString(`\`${file.filePath}\`\n\nSpec: ${spec.id}`);
+    item.command = {
+      command: 'opencodeVisualizer.openFile',
+      title: 'Abrir archivo del spec',
       arguments: [vscode.Uri.file(file.filePath)],
     };
 
     return item;
+  }
+
+  private createAgentsItem(file: AgentsFile): vscode.TreeItem {
+    const displayName =
+      (file.steeringName && file.steeringName.trim().length > 0
+        ? file.steeringName.trim()
+        : file.fileName.replace(/\.md$/i, ''));
+    const item = new vscode.TreeItem(displayName, vscode.TreeItemCollapsibleState.None);
+
+    const inclusion = getInclusionLabel(file.inclusion ?? 'always', file.inclusionPatterns);
+    const originLabel =
+      file.scope === 'global' ? undefined : file.label === 'workspace' ? undefined : file.label;
+    const details = [originLabel, inclusion].filter(
+      (value): value is string => value !== undefined && value.length > 0,
+    );
+
+    item.id = `agents:${file.filePath}`;
+    item.description = details.length > 0 ? details.join(' · ') : undefined;
+    item.contextValue = 'opencodeAgents';
+    item.iconPath = new vscode.ThemeIcon('file');
+    item.tooltip = this.createAgentsTooltip(file, inclusion);
+    item.command = {
+      command: 'opencodeVisualizer.openFile',
+      title: 'Abrir archivo de steering',
+      arguments: [vscode.Uri.file(file.filePath)],
+    };
+
+    return item;
+  }
+
+  private createAgentsTooltip(file: AgentsFile, inclusion: string | undefined): vscode.MarkdownString {
+    const tooltip = new vscode.MarkdownString(`\`${file.filePath}\``);
+
+    if (file.steeringDescription) {
+      tooltip.appendMarkdown(`\n\n${file.steeringDescription}`);
+    }
+    if (file.origin === 'kiro') {
+      tooltip.appendMarkdown(`\n\nOrigen: steering de Kiro`);
+    }
+    tooltip.appendMarkdown(`\n\nInclusión: ${inclusion ?? 'always'}`);
+    if (file.inclusionPatterns && file.inclusionPatterns.length > 0) {
+      tooltip.appendMarkdown(`\n\nPatrón: \`${file.inclusionPatterns.join(', ')}\``);
+    }
+
+    return tooltip;
   }
 }

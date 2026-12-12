@@ -1,17 +1,6 @@
 <svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="background" x1="16" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#24203D"/>
-      <stop offset="1" stop-color="#4B3A7F"/>
-    </linearGradient>
-    <linearGradient id="spark" x1="64" y1="24" x2="64" y2="104" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#B7A8FF"/>
-      <stop offset="1" stop-color="#56E0D6"/>
-    </linearGradient>
-  </defs>
-  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#background)"/>
-  <rect x="4.75" y="4.75" width="118.5" height="118.5" rx="27.25" stroke="#7C6CF0" stroke-opacity="0.45" stroke-width="1.5"/>
-  <path d="M64 24L72.5 55.5L104 64L72.5 72.5L64 104L55.5 72.5L24 64L55.5 55.5L64 24Z" fill="url(#spark)"/>
-  <path d="M96 30L98.2 37.8L106 40L98.2 42.2L96 50L93.8 42.2L86 40L93.8 37.8L96 30Z" fill="white" fill-opacity="0.92"/>
-  <path d="M32 82L33.7 88L39.5 89.7L33.7 91.4L32 97.5L30.3 91.4L24.5 89.7L30.3 88L32 82Z" fill="white" fill-opacity="0.72"/>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#000000"/>
+  <path d="M64 24L72.5 55.5L104 64L72.5 72.5L64 104L55.5 72.5L24 64L55.5 55.5Z" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M96 30L98.2 37.8L106 40L98.2 42.2L96 50L93.8 42.2L86 40L93.8 37.8Z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M32 82L33.7 88L39.5 89.7L33.7 91.4L32 97.5L30.3 91.4L24.5 89.7L30.3 88Z" stroke="#FFFFFF" stroke-width="1.75" stroke-linejoin="round"/>
 </svg>

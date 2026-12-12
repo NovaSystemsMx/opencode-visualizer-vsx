@@ -28,6 +28,63 @@ export interface AgentsFile {
   scope: 'global' | 'project';
   label: string;
   mtimeMs?: number;
+  inclusion?: SteeringInclusion;
+  inclusionPatterns?: string[];
+  steeringName?: string;
+  steeringDescription?: string;
+  origin?: 'steering' | 'kiro';
+}
+
+export type SteeringInclusion = 'always' | 'fileMatch' | 'manual' | 'auto';
+
+export type AgentMode = 'primary' | 'subagent' | 'all';
+
+export interface AgentEntry {
+  id: string;
+  scope: McpScope;
+  description?: string;
+  mode?: AgentMode;
+  model?: string;
+  hidden?: boolean;
+  disabled?: boolean;
+  source: 'file' | 'config';
+  filePath: string;
+  configLabel: string;
+  mtimeMs?: number;
+}
+
+export interface HookEntry {
+  id: string;
+  scope: McpScope;
+  name: string;
+  description?: string;
+  trigger: string;
+  matcher?: string;
+  actionType: string;
+  command?: string;
+  prompt?: string;
+  timeout?: number;
+  enabled: boolean;
+  filePath: string;
+  configLabel: string;
+}
+
+export type SpecFileKind = 'requirements' | 'bugfix' | 'design' | 'tasks' | 'other';
+
+export interface SpecFileEntry {
+  kind: SpecFileKind;
+  fileName: string;
+  filePath: string;
+}
+
+export interface SpecEntry {
+  id: string;
+  scope: McpScope;
+  title?: string;
+  directory: string;
+  origin: 'opencode' | 'kiro';
+  files: SpecFileEntry[];
+  mtimeMs?: number;
 }
 
 export type McpScope = 'global' | 'workspace';
@@ -121,6 +178,12 @@ export interface SkillsModel {
   commands: CommandEntry[];
   coreCommands: BuiltinCommandEntry[];
   commandIssues: ConfigIssue[];
+  agentsCatalog: AgentEntry[];
+  agentIssues: ConfigIssue[];
+  hooks: HookEntry[];
+  hookIssues: ConfigIssue[];
+  specs: SpecEntry[];
+  specIssues: ConfigIssue[];
   defaultModel?: string;
   defaultAgent?: string;
   problems: Problem[];

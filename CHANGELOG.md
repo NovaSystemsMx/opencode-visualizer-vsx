@@ -6,6 +6,22 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Añadido
+
+- Vista `AGENTS` con los agentes personalizados de `.opencode/agents` (y del directorio legado `agent`) y de `agents`/`agent` en `opencode.json(c)`, con descripción, modo, modelo, visibilidad y estado en el tooltip.
+- Vista `HOOKS` con los hooks de Kiro de `.kiro/hooks`, su trigger, matcher, comando o prompt y estado.
+- Vista `SPECS` con los specs de `.opencode/specs` y `.kiro/specs`, desplegables en sus archivos Markdown, y creación desde plantilla con `requirements.md`, `design.md` y `tasks.md`.
+- Modos de inclusión de steering (`always`, `fileMatch`, `manual`) mediante el frontmatter de Kiro, con indicador en la fila de `AGENT STEERING`.
+- Ejecución opt-in de hooks de comando en eventos de VS Code (`FileSave`, `FileCreate`, `FileDelete` y `PreCommit`/`Commit`), con matcher, timeout y salida en el Output Channel.
+- Ajustes `opencodeVisualizer.includeKiroSteering`, `opencodeVisualizer.includeKiroSpecs` y `opencodeVisualizer.enableHooks`.
+
+### Cambiado
+
+- El icono de la extensión usa fondo negro y estrellas blancas solo con contorno, con trazos más finos.
+- La vista `AGENT STEERING` incluye los archivos de `.kiro/steering` globales y de proyecto y acepta su frontmatter.
+- La barra de estado muestra también el número de agentes y el detalle de hooks y specs.
+- Las vistas nuevas que arrancan cerradas (`HOOKS` y `SPECS`) se colocan después de `MCP SERVERS`.
+
 ## [0.2.12] - 2026-12-09
 
 ### Añadido

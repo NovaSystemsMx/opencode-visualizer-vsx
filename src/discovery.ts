@@ -2,10 +2,19 @@ import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { parseFrontmatter } from './frontmatter';
-import { AgentsFile, Problem, SkillEntry, SkillSource, SkillSourceKind, SkillsModel } from './types';
+import {
+  AgentsFile,
+  Problem,
+  SkillEntry,
+  SkillSource,
+  SkillSourceKind,
+  SkillsModel,
+  SteeringInclusion,
+} from './types';
 
 const MAX_SKILL_DEPTH = 6;
 const MAX_ANCESTOR_DEPTH = 40;
+const MAX_STEERING_DEPTH = 8;
 const SKIPPED_DIRECTORIES = new Set(['node_modules']);
 
 export type Log = (message: string) => void;
@@ -13,6 +22,7 @@ export type Log = (message: string) => void;
 export interface DiscoveryOptions {
   workspaceFolders: string[];
   includeCompatibility: boolean;
+  includeKiroSteering: boolean;
   log: Log;
 }
 
@@ -276,6 +286,7 @@ interface ExistingFile {
   exists: boolean;
   hasContent: boolean;
   mtimeMs?: number;
+  raw?: string;
 }
 
 async function readExistingFile(filePath: string): Promise<ExistingFile> {
@@ -285,9 +296,78 @@ async function readExistingFile(filePath: string): Promise<ExistingFile> {
       return { exists: false, hasContent: false };
     }
     const raw = await fs.readFile(filePath, 'utf8');
-    return { exists: true, hasContent: raw.trim().length > 0, mtimeMs: stat.mtimeMs };
+    return { exists: true, hasContent: raw.trim().length > 0, mtimeMs: stat.mtimeMs, raw };
   } catch {
     return { exists: false, hasContent: false };
+  }
+}
+
+function readSteeringMetadata(raw: string): {
+  inclusion: SteeringInclusion;
+  inclusionPatterns?: string[];
+  steeringName?: string;
+  steeringDescription?: string;
+} {
+  const frontmatter = parseFrontmatter(raw);
+  const rawInclusion = typeof frontmatter.inclusion === 'string'
+    ? frontmatter.inclusion.trim().toLowerCase()
+    : '';
+  const inclusion: SteeringInclusion =
+    rawInclusion === 'filematch'
+      ? 'fileMatch'
+      : rawInclusion === 'manual' || rawInclusion === 'auto' || rawInclusion === 'always'
+        ? rawInclusion
+        : 'always';
+
+  let inclusionPatterns: string[] | undefined;
+  const rawPattern = frontmatter.fileMatchPattern;
+  if (typeof rawPattern === 'string') {
+    const trimmed = rawPattern.trim();
+    if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+      inclusionPatterns = trimmed
+        .slice(1, -1)
+        .split(',')
+        .map((value) => value.trim().replace(/^["']|["']$/g, ''))
+        .filter((value) => value.length > 0);
+    } else if (trimmed.length > 0) {
+      inclusionPatterns = [trimmed.replace(/^["']|["']$/g, '')];
+    }
+  }
+
+  return {
+    inclusion,
+    inclusionPatterns,
+    steeringName: typeof frontmatter.name === 'string' ? frontmatter.name : undefined,
+    steeringDescription:
+      typeof frontmatter.description === 'string' ? frontmatter.description : undefined,
+  };
+}
+
+async function collectSteeringFiles(
+  directory: string,
+  depth: number,
+  files: string[],
+): Promise<void> {
+  if (depth > MAX_STEERING_DEPTH) {
+    return;
+  }
+
+  let children;
+  try {
+    children = await fs.readdir(directory, { withFileTypes: true });
+  } catch {
+    return;
+  }
+
+  for (const child of children) {
+    const fullPath = path.join(directory, child.name);
+    if (child.isDirectory()) {
+      await collectSteeringFiles(fullPath, depth + 1, files);
+      continue;
+    }
+    if (child.isFile() && child.name.toLowerCase().endsWith('.md')) {
+      files.push(fullPath);
+    }
   }
 }
 
@@ -316,6 +396,7 @@ function getAgentsSearchDirectories(folder: string): string[] {
 export async function discoverAgentsFiles(
   workspaceFolders: string[],
   problems: Problem[],
+  includeKiroSteering: boolean,
 ): Promise<AgentsFile[]> {
   const steeringFileNames = ['AGENTS.md', 'CLAUDE.md', 'GEMINI.md', 'CURSOR.md', 'KIRO.md', '.cursorrules'];
   const copilotInstructionsPath = path.join('.github', 'copilot-instructions.md');
@@ -323,7 +404,12 @@ export async function discoverAgentsFiles(
   const files: AgentsFile[] = [];
   const seen = new Set<string>();
 
-  const addFile = async (filePath: string, scope: 'global' | 'project', label: string): Promise<void> => {
+  const addFile = async (
+    filePath: string,
+    scope: 'global' | 'project',
+    label: string,
+    origin: 'steering' | 'kiro' = 'steering',
+  ): Promise<void> => {
     const key = normalizePath(filePath);
     if (seen.has(key)) {
       return;
@@ -341,11 +427,39 @@ export async function discoverAgentsFiles(
     if (!file.hasContent) {
       return;
     }
-    files.push({ filePath, fileName: path.basename(filePath), scope, label, mtimeMs: file.mtimeMs });
+
+    const metadata = file.raw
+      ? readSteeringMetadata(file.raw)
+      : { inclusion: 'always' as const };
+    files.push({
+      filePath,
+      fileName: path.basename(filePath),
+      scope,
+      label,
+      mtimeMs: file.mtimeMs,
+      origin,
+      ...metadata,
+    });
+  };
+
+  const addKiroSteeringDirectory = async (
+    directory: string,
+    scope: 'global' | 'project',
+    label: string,
+  ): Promise<void> => {
+    const steeringFiles: string[] = [];
+    await collectSteeringFiles(directory, 0, steeringFiles);
+    steeringFiles.sort((left, right) => left.localeCompare(right));
+    for (const filePath of steeringFiles) {
+      await addFile(filePath, scope, label, 'kiro');
+    }
   };
 
   const home = os.homedir();
   await addFile(path.join(home, '.config', 'opencode', 'AGENTS.md'), 'global', '~/.config/opencode/AGENTS.md');
+  if (includeKiroSteering) {
+    await addKiroSteeringDirectory(path.join(home, '.kiro', 'steering'), 'global', '~/.kiro/steering');
+  }
 
   for (const folder of workspaceFolders) {
     for (const directory of getAgentsSearchDirectories(folder)) {
@@ -355,6 +469,14 @@ export async function discoverAgentsFiles(
         await addFile(path.join(directory, name), 'project', label);
       }
       await addFile(path.join(directory, copilotInstructionsPath), 'project', label);
+      if (includeKiroSteering) {
+        const kiroLabel = relative.length === 0 ? '.kiro/steering' : `${relative}/.kiro/steering`;
+        await addKiroSteeringDirectory(
+          path.join(directory, '.kiro', 'steering'),
+          'project',
+          kiroLabel,
+        );
+      }
     }
   }
 
@@ -369,7 +491,7 @@ export async function discoverSkills(options: DiscoveryOptions): Promise<SkillsM
   const [globalSkills, localSkills, agentsFiles] = await Promise.all([
     scanSources(globalSources, options.log, problems),
     scanSources(localSources, options.log, problems),
-    discoverAgentsFiles(options.workspaceFolders, problems),
+    discoverAgentsFiles(options.workspaceFolders, problems, options.includeKiroSteering),
   ]);
 
   return {
@@ -385,6 +507,12 @@ export async function discoverSkills(options: DiscoveryOptions): Promise<SkillsM
     commands: [],
     coreCommands: [],
     commandIssues: [],
+    agentsCatalog: [],
+    agentIssues: [],
+    hooks: [],
+    hookIssues: [],
+    specs: [],
+    specIssues: [],
     problems,
   };
 }

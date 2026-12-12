@@ -13,7 +13,11 @@ function unquote(value: string): string {
     const first = trimmed[0];
     const last = trimmed[trimmed.length - 1];
     if (first === '"' && last === '"') {
-      return trimmed.slice(1, -1).replace(/\\"/g, '"').replace(/\\n/g, '\n');
+      return trimmed
+        .slice(1, -1)
+        .replace(/\\(["\\n])/g, (_match, character: string) =>
+          character === 'n' ? '\n' : character,
+        );
     }
     if (first === "'" && last === "'") {
       return trimmed.slice(1, -1).replace(/''/g, "'");

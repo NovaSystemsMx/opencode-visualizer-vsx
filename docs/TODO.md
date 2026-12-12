@@ -19,6 +19,10 @@ Backlog de ideas para que `opencode-visualizer-vsx` sea la extensión no oficial
 - [x] Barra de estado, filtro, orden, favoritos, acciones de contexto y diagnósticos.
 - [x] Vistas `PROVIDERS` y `PERMISSIONS` sobre la configuración de Opencode.
 - [x] Vista `COMMANDS` con los comandos de `.opencode/commands`, de la configuración y los integrados del core.
+- [x] Vista `AGENTS` con los agentes personalizados de `.opencode/agents` y la configuración.
+- [x] Vista `HOOKS` con los hooks de Kiro y ejecución opt-in desde eventos de VS Code.
+- [x] Vista `SPECS` con creación desde plantilla y lectura de `.opencode/specs` y `.kiro/specs`.
+- [x] Modos de inclusión de steering con el frontmatter de Kiro.
 
 ## Prioridad alta
 
@@ -59,7 +63,7 @@ Backlog de ideas para que `opencode-visualizer-vsx` sea la extensión no oficial
   - Nombres derivados de la ruta relativa sin `.md`, con `/` para rutas anidadas.
   - Muestra descripción, agente, modelo y ejecución como subagente en el tooltip; cada nodo personalizado abre el archivo.
   - Precedencia de Opencode: core, global, configuración directa del proyecto y por último `.opencode`; los archivos de comando ganan a la configuración del mismo directorio. Un personalizado `/init` o `/review` omite el integrado correspondiente.
-- [ ] `AGENTS`: subagentes de `.opencode/agent/*.md` (`M`).
+- [x] `AGENTS`: agentes de `.opencode/agents` (y del directorio legado `agent`) y de la configuración (`M`).
 - [x] `PROVIDERS` y `PERMISSIONS`: lectura de `providers` y `permissions` de `opencode.json(c)` (`L`).
   - `PROVIDERS` muestra los providers por id con sus modelos desplegables, paquete y `baseURL` en el tooltip.
   - `PERMISSIONS` lista las reglas en orden de precedencia, sin reordenar, con `allow`/`deny`/`ask` visible.
@@ -77,12 +81,12 @@ Backlog de ideas para que `opencode-visualizer-vsx` sea la extensión no oficial
 
 ## Kiro-like
 
-- [ ] Modos de inclusión de steering (`always`, `fileMatch`, `manual`) con indicador en la fila (`M`).
-  - Requiere definir si se adopta metadata propia en `AGENTS.md` o el formato de Kiro.
-- [ ] Hooks por evento (guardar, commit) (`L`).
-  - Opencode no trae hooks nativos; habría que mapearlos a eventos de VS Code.
-- [ ] Specs (`requirements`/`design`/`tasks`) (`L`).
-  - Se aleja del propósito actual; validar antes de empezar.
+- [x] Modos de inclusión de steering (`always`, `fileMatch`, `manual`) con indicador en la fila (`M`).
+  - Se adopta el frontmatter de Kiro (`inclusion`, `fileMatchPattern`) en los archivos de steering; `always` es el valor por defecto y se omite en la fila.
+- [x] Hooks por evento (guardar, commit) (`L`).
+  - Se leen de `.kiro/hooks` con el esquema de Kiro y se ejecutan solo acciones de comando en eventos de VS Code, con `opencodeVisualizer.enableHooks` activo.
+- [x] Specs (`requirements`/`design`/`tasks`) (`L`).
+  - Vista `SPECS` sobre `.opencode/specs` y `.kiro/specs`, con creación desde plantilla en `.opencode/specs`.
 
 ## Sesiones
 

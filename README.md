@@ -1,24 +1,30 @@
 # Opencode Visualizer
 
-Extensión para VS Code y forks compatibles con VSIX que lista las skills globales y locales de Opencode, los archivos de steering con contenido, los comandos, los servidores MCP, los providers y las reglas de permisos configurados.
+Extensión para VS Code y forks compatibles con VSIX que lista las skills globales y locales de Opencode, los archivos de steering con contenido, los agentes, los comandos, los hooks, los specs, los servidores MCP, los providers y las reglas de permisos configurados.
 
 Nombre oficial del proyecto y del repositorio: `opencode-visualizer-vsx`.
 
 ## Características
 
-- Panel propio en la Activity Bar con siete vistas:
+- Panel propio en la Activity Bar con diez vistas:
   - `OPENCODE`: botones Abrir Opencode y Reanudar última sesión dentro de la vista (y en su cabecera).
   - `SKILLS`: dividida en `Workspace` y `Global`.
-  - `AGENT STEERING`: dividida en `Workspace` y `Global`.
+  - `AGENTS`: agentes personalizados, dividida en `Workspace` y `Global`.
+  - `AGENT STEERING`: dividida en `Workspace` y `Global`, con el modo de inclusión en la fila.
   - `MCP SERVERS`: dividida en `Workspace` y `Global`.
   - `COMMANDS`: dividida en `Workspace`, `Global` y `Core`, con los comandos y su descripción.
+  - `HOOKS`: hooks compatibles con Kiro, dividida en `Workspace` y `Global`.
+  - `SPECS`: specs de `.opencode/specs` y `.kiro/specs`, con sus archivos desplegables.
   - `PROVIDERS`: dividida en `Workspace` y `Global`, con los modelos de cada provider desplegables.
   - `PERMISSIONS`: dividida en `Workspace` y `Global`, con las reglas en el orden en que se aplican.
-  `COMMANDS`, `PROVIDERS` y `PERMISSIONS` arrancan cerradas; los subgrupos sin elementos no se muestran.
+  `COMMANDS`, `HOOKS`, `SPECS`, `PROVIDERS` y `PERMISSIONS` arrancan cerradas; los subgrupos sin elementos no se muestran.
 - Skills globales de `~/.config/opencode/skills` y rutas de compatibilidad.
 - Skills locales de `.opencode/skills` del workspace y sus directorios superiores.
-- Archivos de steering (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CURSOR.md`, `KIRO.md`, `.cursorrules`, copilot-instructions) de proyecto que existan y no estén vacíos, más el `AGENTS.md` global.
+- Archivos de steering (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CURSOR.md`, `KIRO.md`, `.cursorrules`, copilot-instructions) de proyecto que existan y no estén vacíos, más el `AGENTS.md` global y los archivos de `.kiro/steering`.
+- Agentes personalizados de `.opencode/agents` (y del directorio legado `agent`), con descripción, modo, modelo y estado en el tooltip.
 - Comandos de `.opencode/commands` (y del directorio legado `command`), de las secciones `commands`/`command` de la configuración y los integrados de OpenCode (`/init`, `/review`); las rutas anidadas se convierten en nombres con `/`.
+- Hooks de `.kiro/hooks` con el formato de Kiro; los de comando se pueden ejecutar desde VS Code al guardar, crear o eliminar archivos y al cambiar el commit de HEAD.
+- Specs de `.opencode/specs` y `.kiro/specs`, con creación desde plantilla de `requirements.md`, `design.md` y `tasks.md`.
 - Servidores MCP declarados en `mcp.servers` de `opencode.json` o `opencode.jsonc`.
 - Providers declarados en `providers`, con sus modelos, endpoint y paquete; cada provider se despliega para ver sus modelos.
 - Reglas de `permissions` en orden, con el efecto `allow`, `deny` o `ask` visible en cada fila.
@@ -27,8 +33,8 @@ Nombre oficial del proyecto y del repositorio: `opencode-visualizer-vsx`.
 - Vista `OPENCODE` (primera) con botones anchos estilo Kiro para abrir Opencode o reanudar la última sesión, y sus iconos equivalentes van en la barra del editor: Abrir reutiliza la terminal `opencode` o crea una en el área del editor y ejecuta `opencode`; Reanudar abre una terminal nueva con `opencode --continue`.
 - `Ctrl+Alt+K` inserta `@ruta` del archivo o de la selección en la terminal activa de Opencode.
 - `Ctrl+Escape` abre Opencode y `Ctrl+Shift+Escape` abre una terminal nueva.
-- Botón de creación en `SKILLS` y `AGENT STEERING`: genera una skill o un `AGENTS.md` desde plantilla, en el workspace o global, con plantillas de steering para producto, tecnología y estructura.
-- Barra de estado con los conteos de skills, `AGENTS.md` y servidores MCP, y el detalle de comandos, providers y reglas de permisos en el tooltip; al pulsarla se abre un menú rápido de acciones.
+- Botón de creación en `SKILLS`, `AGENT STEERING` y `SPECS`: genera una skill, un `AGENTS.md` o un spec desde plantilla, en el workspace o global, con plantillas de steering para producto, tecnología y estructura.
+- Barra de estado con los conteos de skills, `AGENTS.md`, agentes y servidores MCP, y el detalle de comandos, hooks, specs, providers y reglas de permisos en el tooltip; al pulsarla se abre un menú rápido de acciones.
 - Tooltip de la barra de estado con el modelo (`model`) y el agente (`default_agent`) por defecto de Opencode.
 - Filtro compartido por las vistas de árbol y orden de skills por nombre, ruta o fecha, con favoritos persistentes.
 - Acciones de contexto en los nodos: revelar en el explorador, copiar ID y copiar ruta.
@@ -37,7 +43,7 @@ Nombre oficial del proyecto y del repositorio: `opencode-visualizer-vsx`.
 - Muestra el `name` y `description` del frontmatter; el ID se deriva de la ruta.
 - Aplica la precedencia de Opencode cuando hay IDs duplicados.
 - Refresco automático al crear, modificar o eliminar archivos relevantes.
-- Solo lectura: no ejecuta skills ni scripts.
+- Solo lectura: no ejecuta skills ni scripts. Los hooks de comando solo se ejecutan si se activa `opencodeVisualizer.enableHooks`.
 
 ## Rutas incluidas
 
@@ -45,11 +51,14 @@ Nombre oficial del proyecto y del repositorio: `opencode-visualizer-vsx`.
 | --- | --- |
 | Global | `~/.config/opencode/skills`, `~/.claude/skills`, `~/.agents/skills` |
 | Local | `.opencode/skills`, `.claude/skills`, `.agents/skills` desde el workspace hacia la raíz |
-| Instrucciones | `AGENTS.md`/`CLAUDE.md`/`GEMINI.md`/`CURSOR.md`/`KIRO.md`/`.cursorrules` desde el workspace hacia la raíz, `copilot-instructions.md` en `.github/` y `~/.config/opencode/AGENTS.md` global |
+| Instrucciones | `AGENTS.md`/`CLAUDE.md`/`GEMINI.md`/`CURSOR.md`/`KIRO.md`/`.cursorrules` desde el workspace hacia la raíz, `copilot-instructions.md` en `.github/`, `~/.config/opencode/AGENTS.md` global y `.kiro/steering`/`~/.kiro/steering` |
+| Agentes | `.opencode/agents` y `.opencode/agent` desde el workspace hacia arriba, `~/.config/opencode/agents` y `~/.config/opencode/agent` |
 | Comandos | `.opencode/commands` y `.opencode/command` desde el workspace hacia arriba, `~/.config/opencode/commands` y `~/.config/opencode/command` |
-| Configuración | `~/.config/opencode/opencode.json(c)`, `opencode.json(c)` y `.opencode/opencode.json(c)` del workspace (MCP, comandos, providers y permisos) |
+| Hooks | `.kiro/hooks` desde el workspace hacia arriba y `~/.kiro/hooks` |
+| Specs | `.opencode/specs` y `.kiro/specs` desde el workspace hacia arriba |
+| Configuración | `~/.config/opencode/opencode.json(c)`, `opencode.json(c)` y `.opencode/opencode.json(c)` del workspace (MCP, comandos, agentes, providers y permisos) |
 
-Las rutas de compatibilidad se pueden desactivar con `opencodeVisualizer.includeCompatibilitySkills`.
+Las rutas de compatibilidad se pueden desactivar con `opencodeVisualizer.includeCompatibilitySkills`. El steering de Kiro se controla con `opencodeVisualizer.includeKiroSteering` y los specs de Kiro con `opencodeVisualizer.includeKiroSpecs`.
 
 ## Plantillas
 
@@ -63,7 +72,24 @@ El botón `+` de `AGENT STEERING` pregunta el scope y después la plantilla:
 - `Estructura`: directorios, puntos de entrada, flujo de datos y dónde tocar.
 - `Completa`: producto, tecnología y estructura en un solo archivo.
 
-Las plantillas de steering se escriben como secciones de `AGENTS.md`, que es el archivo que lee Opencode. No se crean archivos `.kiro/steering`. Si el archivo ya existe, no se sobrescribe: se avisa y se abre.
+Las plantillas de steering se escriben en `AGENTS.md`. La vista también lista `.kiro/steering` para los proyectos que ya usan Kiro. El botón `+` crea `AGENTS.md`; si el archivo ya existe, no se sobrescribe: se avisa y se abre.
+
+Al crear el `AGENTS.md` se pregunta además el modo de inclusión. En los archivos de steering se admite el frontmatter de Kiro:
+
+```md
+---
+inclusion: fileMatch
+fileMatchPattern: "\\.(ts|tsx)$"
+description: Reglas para TypeScript
+---
+```
+
+- `always`: se incluye siempre y es el valor por defecto cuando no hay frontmatter.
+- `fileMatch`: solo se incluye cuando la ruta del archivo coincide con `fileMatchPattern`.
+- `manual`: solo se incluye de forma manual.
+- `auto`: Opencode decide si el archivo es relevante para la tarea.
+
+La vista `AGENT STEERING` muestra el modo (`fileMatch` y su patrón, o `manual`) a la derecha de la fila y mantiene el nombre y la descripción en el tooltip.
 
 ## Comandos
 
@@ -96,6 +122,50 @@ También se admiten comandos en la configuración, bajo `commands` (o la clave a
 ```
 
 La precedencia es la de Opencode: primero los integrados del core y después, de menor a mayor, los globales y los del proyecto con la configuración directa antes que `.opencode`, de lejos a cerca; los archivos de comando ganan a la configuración del mismo directorio. Si un comando personalizado se llama `/init` o `/review`, sustituye al integrado y este deja de mostrarse en `Core`. Si una sección tiene una forma incorrecta o una entrada no tiene plantilla, la vista muestra un nodo de aviso con acceso al archivo.
+
+## Agentes
+
+La vista `AGENTS` lista los agentes personalizados de solo lectura. Un agente es un archivo Markdown en `.opencode/agents` (o en el directorio legado `agent`), global en `~/.config/opencode/agents` o de proyecto desde el workspace hacia arriba:
+
+```md
+---
+description: Revisa cambios en busca de regresiones
+mode: subagent
+model: anthropic/claude-sonnet-5-5
+---
+
+Revisa los cambios actuales y ordena los hallazgos por severidad.
+```
+
+Las rutas anidadas forman el ID con `/` (`team/reviewer.md` se muestra como `team/reviewer`). El `name` del frontmatter puede fijar el ID de forma explícita. También se admiten agentes declarados en la configuración, bajo `agents` (o la clave antigua `agent`); los archivos de agente ganan a la configuración del mismo directorio. La fila muestra la descripción y el tooltip añade modo, modelo, visibilidad, estado y archivo. Al pulsar un agente se abre su archivo o el archivo de configuración que lo declara.
+
+## Hooks
+
+La vista `HOOKS` lee los archivos `.kiro/hooks/*.json` con el formato de Kiro, desde el workspace hacia arriba y en `~/.kiro/hooks`:
+
+```json
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Lint al guardar",
+      "trigger": "PostFileSave",
+      "matcher": "\\.(ts|tsx)$",
+      "action": { "type": "command", "command": "npx eslint --fix" }
+    }
+  ]
+}
+```
+
+Los hooks de comando se pueden ejecutar desde VS Code, previa activación de `opencodeVisualizer.enableHooks` (desactivado por defecto por seguridad). Los eventos observables son `FileSave`/`PostFileSave`, `FileCreate`, `FileDelete` y `PreCommit`/`Commit`; el `matcher` se evalúa como expresión regular sobre la ruta del archivo. Los hooks con otros triggers, o con acción de tipo `agent`, se listan y se explican en el tooltip, pero no se ejecutan porque necesitan la sesión de Opencode o eventos que VS Code no expone.
+
+`PreCommit` se ejecuta cuando cambia el commit de `HEAD` en el repositorio Git detectado por la extensión Git de VS Code; ten en cuenta que también puede dispararse en un `checkout` o un `pull`. El comando se lanza en la raíz del workspace con el entorno `KIRO_HOOK_NAME`, `KIRO_HOOK_TRIGGER` y `KIRO_FILE_PATH`, y respeta `enabled` y `timeout` (60 segundos por defecto, `0` sin límite). La extensión no llama a la red.
+
+## Specs
+
+La vista `SPECS` lista los specs de `.opencode/specs` y, si `opencodeVisualizer.includeKiroSpecs` está activo, los de `.kiro/specs`; cada spec es una carpeta con sus archivos Markdown desplegables. Al pulsar un archivo se abre el documento y el nodo del spec se despliega para mostrar sus archivos; la acción de contexto permite revelar la carpeta en el explorador.
+
+El botón `+` pide el ID y el título, y crea un spec con las plantillas de `requirements.md`, `design.md` y `tasks.md`. Nunca sobrescribe archivos existentes: si ya hay un spec con ese ID, avisa y abre su `requirements.md`. La carpeta más cercana al workspace gana cuando el ID se repite.
 
 ## MCP
 
@@ -152,7 +222,7 @@ La precedencia de archivos es la de Opencode: primero los globales, después el 
 
 ## Productividad
 
-- Barra de estado con los conteos de skills, `AGENTS.md` y MCP, y el detalle de comandos, providers y reglas de permisos en el tooltip. Al pulsarla se abre un menú rápido con filtrar, ordenar, refrescar, abrir Opencode, configurar MCP y crear skill o `AGENTS.md`.
+- Barra de estado con los conteos de skills, `AGENTS.md`, agentes y MCP, y el detalle de comandos, hooks, specs, providers y reglas de permisos en el tooltip. Al pulsarla se abre un menú rápido con filtrar, ordenar, refrescar, abrir Opencode, configurar MCP y crear skill, `AGENTS.md` o spec.
 - Filtro compartido por las vistas de árbol (`Opencode: Filtrar`); se quita con `Opencode: Limpiar filtro`.
 - Orden de skills por nombre, ruta o fecha de modificación (`Opencode: Ordenar skills`). Los favoritos siempre aparecen primero.
 - Favoritos por skill con el icono de estrella; se guardan en el estado global del editor.

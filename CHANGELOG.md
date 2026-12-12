@@ -6,6 +6,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Cambiado
+
+- El icono de la extensión incluye la palabra `nova` en la esquina inferior derecha, trazada con Bauhaus 93 para no depender de fuentes.
+
 ## [0.2.15] - 2026-12-12
 
 ### Cambiado

@@ -84,6 +84,7 @@ No lista plugins ni otros recursos de Opencode.
 - Hay dos iconos de marca distintos: `media/icon.svg` es el icono monocromo de la Activity Bar (solo trazo, se adapta al tema) y `media/icon.png` es el icono de la ficha de la extensión declarado en `package.json`. La fuente vectorial de este último es `media/extension-icon.svg`. Además, `media/integrations-icon.svg` es el icono monocromo del contenedor `Opencode Integrations`.
 - Icono de la extensión: lienzo de 128x128 con fondo negro (`#000000`) en un cuadrado redondeado de 120x120, con inset 4 y radio 28.
 - Las estrellas son solo contorno blanco (`#FFFFFF`), sin relleno, con unión de trazo redondeada: una estrella principal de 8 puntas centrada en (64,64) con `stroke-width` 3.5, y dos estrellas de 4 puntas con centros aproximados en (96,40) y (32,89.7) y `stroke-width` 2 y 1.75 respectivamente.
+- La palabra `nova` va en la esquina inferior derecha del lienzo, alineada a la derecha en x=110 y con la línea base en y=110, en blanco (`#FFFFFF`) y convertida a trazados con Bauhaus 93 a 16 px, para que el SVG no dependa de fuentes instaladas.
 - El PNG se genera desde el vector a 256x256 y se reduce a 128x128 con interpolación de alta calidad; el resultado debe medir exactamente 128x128.
 - Al cambiar el icono, mantener sincronizados `media/extension-icon.svg` y `media/icon.png`, y no modificar `media/icon.svg` salvo que se quiera cambiar el icono de la Activity Bar.
 

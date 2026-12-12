@@ -6,6 +6,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [0.2.15] - 2026-12-12
+
 ### Cambiado
 
 - Las vistas `OPENCODE`, `SKILLS`, `AGENTS`, `AGENT STEERING` y `MCP SERVERS` arrancan abiertas; solo las de `Opencode Integrations` arrancan cerradas.

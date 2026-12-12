@@ -2,7 +2,7 @@
   "name": "opencode-visualizer-vsx",
   "displayName": "Opencode Visualizer",
   "description": "Lista skills, steering, agentes, comandos, hooks, specs, servidores MCP, providers y permisos de Opencode.",
-  "version": "0.2.12",
+  "version": "0.2.13",
   "publisher": "NovaSystemsMx",
   "license": "MIT",
   "repository": {

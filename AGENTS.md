@@ -124,7 +124,6 @@ No lista plugins ni otros recursos de Opencode.
 - `media/icon.png`: icono 128x128 declarado en el manifiesto.
 - `dist/extension.js`: bundle generado; no editar a mano.
 - `CHANGELOG.md`: historial de cambios del proyecto.
-- `docs/TODO.md`: backlog de mejoras pendientes.
 - `scripts/release.js`: versiona `[Unreleased]` y actualiza los archivos de versión al empaquetar.
 
 ## Decisiones
@@ -188,4 +187,3 @@ No lista plugins ni otros recursos de Opencode.
 - Actualizar `AGENTS.md` cuando se tomen decisiones nuevas (rutas, alcance, UI, dependencias).
 - Mantener `CHANGELOG.md` con formato Keep a Changelog: todo cambio significativo se registra bajo `[Unreleased]`; al empaquetar una versión, se mueve a la versión correspondiente con su fecha.
 - Antes de cerrar un cambio: typecheck, build y prueba manual de la vista.
-- El backlog vive en `docs/TODO.md`: marcarlo al completar y registrar el cambio en `[Unreleased]`.

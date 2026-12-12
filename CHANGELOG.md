@@ -6,11 +6,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [0.2.14] - 2026-12-12
+
 ### Añadido
 
 - Grupo `Core` en `SKILLS` con las skills integradas de OpenCode (`opencode` y `report`), sin archivo; una skill con el mismo ID las sustituye.
 - Grupo `Core` en `AGENTS` con los agentes integrados (`build`, `plan`, `general` y `explore`); las definiciones con el mismo ID se fusionan con ellos y el tooltip indica dónde se personalizan.
-
 - Botones Abrir y Reanudar en la barra de título de la vista `OPENCODE`, además de los de su contenido y los de la barra del editor.
 
 ### Cambiado

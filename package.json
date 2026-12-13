@@ -2,7 +2,7 @@
   "name": "opencode-visualizer-vsx",
   "displayName": "Opencode Visualizer",
   "description": "Explora y crea skills, instrucciones, agentes, comandos, specs, servidores MCP, modelos y permisos de Opencode desde VS Code.",
-  "version": "0.2.17",
+  "version": "0.2.18",
   "publisher": "NovaSystemsMx",
   "license": "MIT",
   "repository": {

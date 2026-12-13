@@ -6,6 +6,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [0.2.18] - 2026-12-12
+
 ### Cambiado
 
 - El logotipo pasa a un lockup vertical de dos niveles: una estrella sólida de 8 puntas y la palabra `nova` centrada debajo en mayor tamaño, sin estrellitas secundarias, para que se lea mejor a tamaños pequeños.

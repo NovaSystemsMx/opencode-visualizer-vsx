@@ -157,3 +157,7 @@ npm run compile
 ```
 
 Abre el proyecto en VS Code y ejecuta `Run Extension` (F5) para probar los cambios. El empaquetado y el versionado se gestionan con los scripts del proyecto y el flujo de releases del repositorio.
+
+---
+
+Hecho con ♥ por [Ivan Madera](https://github.com/IvanMadera), desde [NovaSystemsMx](https://github.com/NovaSystemsMx).

@@ -83,8 +83,8 @@ No lista plugins ni otros recursos de Opencode.
 
 - Hay dos iconos de marca distintos: `media/icon.svg` es el icono monocromo de la Activity Bar (solo trazo, se adapta al tema) y `media/icon.png` es el icono de la ficha de la extensión declarado en `package.json`. La fuente vectorial de este último es `media/extension-icon.svg`. Además, `media/integrations-icon.svg` es el icono monocromo del contenedor `Opencode Integrations`.
 - Icono de la extensión: lienzo de 128x128 con fondo negro (`#000000`) en un cuadrado redondeado de 120x120, con inset 4 y radio 28.
-- Las estrellas son solo contorno blanco (`#FFFFFF`), sin relleno, con unión de trazo redondeada: una estrella principal de 8 puntas centrada en (64,64) con `stroke-width` 3.5, y dos estrellas de 4 puntas con centros aproximados en (96,40) y (32,89.7) y `stroke-width` 2 y 1.75 respectivamente.
-- La palabra `nova` va en la esquina inferior derecha del lienzo, alineada a la derecha en x=110 y con la línea base en y=110, en blanco (`#FFFFFF`) y convertida a trazados con Bauhaus 93 a 16 px, para que el SVG no dependa de fuentes instaladas.
+- Una sola estrella principal blanca (`#FFFFFF`) y sólida de 8 puntas, centrada en (64,52), con radio exterior 33, radio interior 19 y un trazo blanco de 3 para redondear las puntas. No hay estrellitas secundarias: a tamaños pequeños se vuelven ruido y compiten con el símbolo.
+- Lockup vertical de dos niveles (símbolo y texto): la palabra `nova` va centrada bajo la estrella, centrada en x=64 con la línea base en y=110, en blanco (`#FFFFFF`) y convertida a trazados con Bauhaus 93 a 26 px, para que el SVG no dependa de fuentes instaladas y el texto siga siendo legible al reducir el icono.
 - El PNG se renderiza desde el vector a 256x256 (Retina; el manifiesto de VS Code pide al menos 128x128) y debe medir exactamente 256x256.
 - Al cambiar el icono, mantener sincronizados `media/extension-icon.svg` y `media/icon.png`, y no modificar `media/icon.svg` salvo que se quiera cambiar el icono de la Activity Bar.
 
@@ -120,7 +120,7 @@ No lista plugins ni otros recursos de Opencode.
 - `src/frontmatter.ts`: parser mínimo del frontmatter, con soporte para valores inline, mapas anidados y block scalars (`>`/`|`).
 - `src/types.ts`: tipos compartidos.
 - `media/icon.svg`: icono monocromo de la Activity Bar.
-- `media/integrations-icon.svg`: icono monocromo del contenedor `Opencode Integrations` (tres nodos unidos en triángulo, solo trazo, 24x24).
+- `media/integrations-icon.svg`: icono monocromo del contenedor `Opencode Integrations` (la estrella de 8 puntas del logotipo, solo contorno y sin texto, 24x24).
 - `media/extension-icon.svg`: fuente vectorial del icono de la extensión.
 - `media/icon.png`: icono 256x256 declarado en el manifiesto.
 - `dist/extension.js`: bundle generado; no editar a mano.
